@@ -3,45 +3,46 @@
 <head>
 <meta charset="utf-8">
 <title>Lexi — изучение английского</title>
-<meta name="claude:search" content="Lexi — личное приложение для изучения английских слов. Модули со словами, ИИ-перевод с полным списком значений, карточки со свайпом и интервальным повторением в стиле Anki без оценок, ИИ-чат, который умеет добавлять слова из фото. Выглядит как смелый необрутализм: кремовый фон, чёрные контуры, яркие акценты, крупный шрифт с засечками.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Alfa+Slab+One&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--tx:#0e2e2a;--mu:#35544e;--gl:rgba(255,255,255,.42);--gl2:rgba(255,255,255,.72);--bd:rgba(255,255,255,.7);--ac:#0f3d38;--acx:#fff;--or:#f5873b;--ok:#2f9e6e;--no:#d9485f;--bgA:#c9dad4;--bgB:#8fb0a8;--bgC:#648a82;--sh:0 12px 32px rgba(14,46,42,.16);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#e9f4f1;--mu:#9fbab4;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.14);--bd:rgba(255,255,255,.16);--ac:#d6efe8;--acx:#0e2e2a;--bgA:#12201e;--bgB:#193230;--bgC:#234640;--sh:0 12px 32px rgba(0,0,0,.35);color-scheme:dark}}
-:root[data-theme="dark"]{--tx:#e9f4f1;--mu:#9fbab4;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.14);--bd:rgba(255,255,255,.16);--ac:#d6efe8;--acx:#0e2e2a;--bgA:#12201e;--bgB:#193230;--bgC:#234640;--sh:0 12px 32px rgba(0,0,0,.35);color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bgB)}
+:root{--tx:#26261f;--mu:#6b6757;--gl:#f8f1e1;--gl2:#fffaf0;--bd:#cdbf9f;--ink:#26261f;--ac:#ff3d8b;--acx:#fff;--or:#4f8460;--ok:#4f8460;--no:#c4452f;--bgA:#efe6d3;--bgB:#efe6d3;--bgC:#efe6d3;--sh:0 3px 0 rgba(58,56,47,.14);--t1:#f8f1e1;--t2:#f3c4cb;--t3:#dcc9a3;--t4:#c8dcc6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#efe6d3;--mu:#a69f8a;--gl:#2a2721;--gl2:#322e26;--bd:rgba(239,230,211,.22);--ink:#efe6d3;--ac:#ff6aa3;--acx:#1f1d19;--bgA:#1f1d19;--bgB:#1f1d19;--bgC:#1f1d19;--sh:0 3px 0 rgba(0,0,0,.4);--t1:#2a2721;--t2:#5a3340;--t3:#4a3f2c;--t4:#34493a}}
+:root[data-theme="dark"]{--tx:#efe6d3;--mu:#a69f8a;--gl:#2a2721;--gl2:#322e26;--bd:rgba(239,230,211,.22);--ink:#efe6d3;--ac:#ff6aa3;--acx:#1f1d19;--bgA:#1f1d19;--bgB:#1f1d19;--bgC:#1f1d19;--sh:0 3px 0 rgba(0,0,0,.4);--t1:#2a2721;--t2:#5a3340;--t3:#4a3f2c;--t4:#34493a}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--tx);background:linear-gradient(165deg,var(--bgA),var(--bgB) 55%,var(--bgC)) fixed;font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+html{background:var(--bgA)}
+body{margin:0;min-height:100vh;color:var(--tx);background:var(--bgA) radial-gradient(var(--bd) 1px,transparent 1px) 0 0/18px 18px fixed;font:14px/1.55 "IBM Plex Mono",ui-monospace,monospace}
 .wrap{max-width:720px;margin:auto;padding:0 18px 130px}
-header{padding:24px 0 8px}
-.logo{display:inline-block;font-weight:800;font-size:26px;letter-spacing:-.04em}
-.logo:after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-left:3px}
-nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--gl2);border:1px solid var(--bd);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:var(--sh)}
-nav button{border:0;background:none;color:var(--tx);font:inherit;font-weight:700;padding:12px 26px;border-radius:999px;cursor:pointer}
-nav .on{background:var(--ac);color:var(--acx)}
-h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.03em;margin:22px 0 6px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0 8px}
+.logo{font-family:"Alfa Slab One",Georgia,serif;font-size:36px;color:var(--ac);text-shadow:3px 3px 0 var(--or);transform:rotate(-2deg)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;gap:14px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;border:1.5px solid var(--bd);border-width:1.5px 0 0;background:var(--gl2)}
+nav button{border:1.5px solid transparent;background:none;color:var(--tx);font:inherit;font-weight:700;padding:10px 11px;font-size:12px;border-radius:999px;cursor:pointer}
+nav .on{background:var(--ac);color:var(--acx);border-color:var(--ink)}
+h1{font-family:"Alfa Slab One",Georgia,serif;font-size:30px;text-transform:uppercase;line-height:1.15;margin:22px 0 6px}
 h2{font-size:17px;font-weight:700;margin:30px 0 14px}
 .mu{color:var(--mu)}small{color:var(--mu);display:block;font-size:13px}.c{text-align:center}
-.card,.w,#af,.txt,.m,.face,.empty,.opt,.tk,.bout,.fb,.gc,.ghost,.chip{background:var(--gl);border:1px solid var(--bd);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.card,.w,#af,.txt,.m,.face,.empty,.opt{box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.35)}
+.card,.w,#af,.txt,.m,.face,.empty,.opt,.tk,.bout,.fb,.gc,.ghost,.chip{background:var(--gl);border:1px solid var(--bd)}
+.card,.w,#af,.txt,.m,.face,.empty,.opt{box-shadow:var(--sh)}
 .card{border-radius:26px;padding:18px;cursor:pointer;transition:transform .15s}
 .card:hover{transform:translateY(-3px)}.card:active{transform:scale(.98)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
-.grid .card{min-height:108px;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:17px;line-height:1.25}
-.grid .add{border-style:dashed;align-items:center;justify-content:center;box-shadow:none;color:var(--mu)}
-.rv{display:flex;align-items:center;justify-content:space-between;margin:20px 0;background:var(--ac);color:var(--acx);padding:22px 24px;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.grid .card{position:relative;margin-top:14px;border-radius:4px 18px 18px 18px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--t1);font-weight:700;color:var(--tx);min-height:108px;display:flex;flex-direction:column;justify-content:space-between;font-size:17px;line-height:1.25}
+.grid .card:before{content:"";position:absolute;top:-14px;left:-1.5px;width:46%;height:14px;background:inherit;border:1.5px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0}
+.grid .card:nth-child(4n+2){background:var(--t2)}.grid .card:nth-child(4n+3){background:var(--t3)}.grid .card:nth-child(4n+4){background:var(--t4)}
+.grid .add{background:transparent!important;border-style:dashed;box-shadow:none;align-items:center;justify-content:center;color:var(--mu)}
+.grid .add:before{display:none}
+.rv{display:flex;align-items:center;justify-content:space-between;margin:20px 0;background:var(--ac);color:var(--acx);padding:22px 24px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .rv small{color:inherit;opacity:.7}
-.badge{background:var(--or);color:#fff;border-radius:50%;min-width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 6px 16px rgba(245,135,59,.45)}
+.badge{background:var(--or);color:#fff;border-radius:999px;min-width:56px;padding:0 10px;height:56px;display:flex;align-items:center;justify-content:center;font-family:"Alfa Slab One",Georgia,serif;font-size:22px;border:1.5px solid var(--ink)}
 input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--gl2);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;outline:none}
 input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(245,135,59,.4)}
 input::placeholder,textarea::placeholder{color:var(--mu)}
-.title{font-size:30px;font-weight:800;letter-spacing:-.03em;background:none;border-color:transparent;padding:4px 10px;margin:14px 0 0 -10px}
+.title{font-family:"Alfa Slab One",Georgia,serif;font-size:30px;background:none;border-color:transparent;padding:4px 10px;margin:14px 0 0 -10px}
 .title:hover{border-color:var(--bd)}
-.btn,.ghost,.rb{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 26px;cursor:pointer;background:var(--ac);color:var(--acx);box-shadow:0 8px 20px rgba(14,46,42,.22);transition:transform .12s;margin:0}
-.btn:active,.ghost:active,.rb:active,.opt:active,.tk:active,.spk:active{transform:scale(.96)}
+.btn,.ghost,.rb{font:inherit;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:13px 26px;cursor:pointer;background:var(--ac);color:var(--acx);box-shadow:3px 3px 0 var(--ink);transition:transform .12s;margin:0}
+.btn:active,.ghost:active,.rb:active,.opt:active,.tk:active,.spk:active{transform:translate(3px,3px);box-shadow:none}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn.alt,.ghost{background:var(--gl2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.btn.alt,.ghost{background:var(--gl2);color:var(--tx);box-shadow:2px 2px 0 var(--ink)}
 .ghost{padding:10px 20px;display:inline-block}
 .danger{color:var(--no)}
 .row{display:flex;gap:12px;margin-bottom:12px}.row input{flex:1}
@@ -53,89 +54,48 @@ input::placeholder,textarea::placeholder{color:var(--mu)}
 .w b{font-size:18px;font-weight:800}.trs{white-space:pre-line}.exs{color:var(--mu);font-size:13px;margin-top:2px}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
 .chip{font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap;box-shadow:none}
-.chip.hot{background:var(--or);color:#fff;border-color:var(--or)}
+.chip.hot{background:var(--ac);color:var(--acx);border-color:var(--ink)}
 .x{border:0;background:none;color:var(--mu);cursor:pointer;font-size:16px;padding:2px 6px}.x:hover{color:var(--no)}
 .top{display:flex;align-items:center;gap:14px;margin:10px 0}
-.bar{flex:1;height:10px;background:var(--gl);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);border-radius:999px;transition:width .3s}
+.bar{flex:1;height:10px;background:var(--gl);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);border-radius:999px;transition:width .3s}
 .stage{position:relative;perspective:1200px;height:min(58vh,400px);margin:26px 0}
 #card{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .fc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}.fc.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:32px;background:var(--gl2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:auto;transition:box-shadow .2s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:32px;background:var(--gl2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:auto;transition:box-shadow .2s;border-color:var(--bd)}
 .back{transform:rotateY(180deg);background:var(--ac);color:var(--acx)}
-.big{font-size:clamp(34px,9vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}
+.big{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(34px,9vw,52px);line-height:1.1;text-shadow:3px 3px 0 var(--ac);word-break:break-word}
 .tr{font-size:21px;font-weight:600;white-space:pre-line}.ex{margin-top:16px;opacity:.75}
 .hint{margin-top:22px;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
-.stage[data-d="r"] .face{box-shadow:0 0 0 4px var(--ok),var(--sh)}.stage[data-d="l"] .face{box-shadow:0 0 0 4px var(--no),var(--sh)}
+.stage[data-d="r"] .face{box-shadow:0 0 0 4px var(--ok)}.stage[data-d="l"] .face{box-shadow:0 0 0 4px var(--no)}
 .acts{display:flex;gap:16px}.rb{flex:1;font-size:17px;padding:16px;color:#fff}.rb.no{background:var(--no)}.rb.ok{background:var(--ok)}
 .spk{margin-top:18px;width:60px;height:60px;border-radius:50%;border:0;background:var(--or);color:#fff;box-shadow:0 8px 20px rgba(245,135,59,.45);cursor:pointer}
-.spk.sm{width:auto;height:auto;border-radius:999px;font:700 13px "Plus Jakarta Sans",sans-serif;padding:8px 16px;background:var(--gl2);color:#0e2e2a;box-shadow:none}
+.spk.sm{width:auto;height:auto;border-radius:999px;font:700 13px "IBM Plex Mono",monospace;padding:8px 16px;background:var(--gl2);color:#0e2e2a;box-shadow:none}
 .spk svg{width:28px;height:28px}.spk.sm svg{width:18px;height:18px}
 #msgs{display:flex;flex-direction:column;gap:14px;margin:16px 0}
 .m{max-width:88%;padding:12px 16px;border-radius:22px;white-space:pre-wrap;word-break:break-word}
-.m.user{align-self:flex-end;background:var(--ac);color:var(--acx);border-color:transparent;border-bottom-right-radius:6px}.m.assistant{align-self:flex-start;border-bottom-left-radius:6px}
+.m.user{align-self:flex-end;background:var(--ac);color:var(--acx);border-color:var(--ink);border-bottom-right-radius:6px}.m.assistant{align-self:flex-start;border-bottom-left-radius:6px}
 .cin{position:sticky;bottom:90px;display:flex;gap:10px;align-items:flex-end;padding:10px 0}
 .cin textarea{resize:none;max-height:140px}
 #prev{display:flex;gap:8px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ac);color:var(--acx);padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:92vw;font-weight:600}
 #toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #toast button{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;margin-left:10px}
-.empty{text-align:center;color:var(--mu);padding:36px 18px;border-radius:26px;box-shadow:none}
-.qt{font-size:clamp(24px,6vw,32px);line-height:1.25;font-weight:800;letter-spacing:-.02em;margin:12px 0 22px;text-align:center}
+.empty{text-align:center;color:var(--mu);padding:36px 18px;border-radius:26px;box-shadow:none;border-color:var(--bd)}
+.qt{font-family:"Alfa Slab One",Georgia,serif;font-size:clamp(24px,6vw,32px);line-height:1.25;margin:12px 0 22px;text-align:center}
 .opts{display:grid;gap:14px}
 .opt,.tk{font:inherit;font-weight:600;text-align:left;padding:16px 20px;border-radius:20px;color:var(--tx);cursor:pointer}
 .opt.g{background:var(--ok);color:#fff;border-color:transparent}.opt.r{background:var(--no);color:#fff;border-color:transparent}.opt:disabled{cursor:default}
 .row2{display:flex;flex-wrap:wrap;gap:12px}.tk{padding:11px 18px;text-align:center;border-radius:999px;box-shadow:none}
 .bout{min-height:68px;display:flex;flex-wrap:wrap;gap:12px;padding:14px;border-radius:22px;margin-bottom:20px;align-items:center;box-shadow:none}
-.fb{margin:20px 0 14px;padding:14px 18px;border-radius:18px;font-weight:700;box-shadow:none}.fb.g{background:var(--ok);color:#fff;border-color:transparent}.fb.r{background:var(--or);color:#fff;border-color:transparent}
+.fb{margin:20px 0 14px;padding:14px 18px;border-radius:18px;font-weight:700;box-shadow:none}.fb.g{background:var(--ok);color:#fff;border-color:transparent}.fb.r{background:var(--no);color:#fff;border-color:transparent}
 .gws{display:grid;gap:6px;margin:16px auto;max-width:520px}
-.gc{aspect-ratio:1;padding:0;font:800 clamp(14px,4.4vw,20px) "Plus Jakarta Sans",sans-serif;border-radius:12px;color:var(--tx);cursor:pointer;box-shadow:none}
-.gc.f{background:var(--ac);color:var(--acx)}.gc.s{background:var(--or);color:#fff;border-color:var(--or)}
+.gc{aspect-ratio:1;padding:0;font:800 clamp(14px,4.4vw,20px) "IBM Plex Mono",monospace;border-radius:12px;color:var(--tx);cursor:pointer;box-shadow:none}
+.gc.f{background:var(--or);color:#fff;border-color:var(--ink)}.gc.s{background:var(--ac);color:var(--acx);border-color:var(--ink)}
 .txt{font-size:17px;line-height:2.5;border-radius:26px;padding:22px}
-.gi{display:inline-block;padding:2px 10px;border-radius:12px;font:inherit;font-weight:700;margin:0 3px;line-height:1.4}
+.gi{display:inline-block;padding:2px 10px;border-radius:12px;font:inherit;font-weight:700;margin:0 3px;line-height:1.4;font-size:17px}
 .gi.g{background:var(--ok);color:#fff;border-color:transparent;opacity:1;-webkit-text-fill-color:#fff}.gi.r{background:var(--no);color:#fff;border-color:transparent;opacity:1;-webkit-text-fill-color:#fff}
 .tl{color:var(--mu);font-size:.85em;margin-right:6px}.ans{color:var(--ok);margin-right:6px}
-@media(max-width:480px){h1{font-size:26px}.row{flex-direction:column}nav button{padding:12px 22px}}
-:root{--tx:#26261f;--mu:#6b6757;--gl:#f8f1e1;--gl2:#fffaf0;--bd:#cdbf9f;--ink:#26261f;--ac:#ff3d8b;--acx:#fff;--or:#4f8460;--ok:#4f8460;--no:#c4452f;--bgA:#efe6d3;--bgB:#efe6d3;--bgC:#efe6d3;--sh:0 3px 0 rgba(58,56,47,.14);--t1:#f8f1e1;--t2:#f3c4cb;--t3:#dcc9a3;--t4:#c8dcc6}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#efe6d3;--mu:#a69f8a;--gl:#2a2721;--gl2:#322e26;--bd:rgba(239,230,211,.22);--ink:#efe6d3;--ac:#ff6aa3;--acx:#1f1d19;--bgA:#1f1d19;--bgB:#1f1d19;--bgC:#1f1d19;--sh:0 3px 0 rgba(0,0,0,.4);--t1:#2a2721;--t2:#5a3340;--t3:#4a3f2c;--t4:#34493a}}
-:root[data-theme="dark"]{--tx:#efe6d3;--mu:#a69f8a;--gl:#2a2721;--gl2:#322e26;--bd:rgba(239,230,211,.22);--ink:#efe6d3;--ac:#ff6aa3;--acx:#1f1d19;--bgA:#1f1d19;--bgB:#1f1d19;--bgC:#1f1d19;--sh:0 3px 0 rgba(0,0,0,.4);--t1:#2a2721;--t2:#5a3340;--t3:#4a3f2c;--t4:#34493a}
-html{background:var(--bgA)}
-body{background:var(--bgA) radial-gradient(var(--bd) 1px,transparent 1px) 0 0/18px 18px fixed;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
-.card,.w,#af,.txt,.m,.face,.empty,.opt,.tk,.bout,.fb,.gc,.ghost,.chip,nav{-webkit-backdrop-filter:none;backdrop-filter:none}
-h1,.logo,.big,.qt,.badge,.title,.stats b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:0}
-h1{font-size:30px;text-transform:uppercase}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-size:36px;color:var(--ac);text-shadow:3px 3px 0 var(--or);transform:rotate(-2deg)}.logo:after{display:none}
-#nz{font-size:12px;padding:8px 14px}#nz.on{background:var(--or);color:#fff;border-color:var(--or)}
-nav{left:0;right:0;bottom:0;transform:none;border-radius:22px 22px 0 0;border-width:1.5px 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:center;gap:14px;background:var(--gl2);box-shadow:none}
-nav button{font:inherit;font-weight:700;border:1.5px solid transparent;padding:10px 30px}
-nav .on{background:var(--ac);color:var(--acx);border-color:var(--ink)}
-.note{font:600 24px Caveat,cursive;margin:0 0 6px;display:inline-block;transform:rotate(-2deg);border-bottom:3px solid var(--ac)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 10px}
-.stats div{background:var(--gl);border:1.5px solid var(--ink);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
-.stats b{display:block;font-size:30px;color:var(--ac);line-height:1.1}.stats span{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
-.pbar{height:14px;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--gl);margin-bottom:6px}.pbar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--ac) 0 8px,var(--or) 8px 16px)}
-.grid{gap:22px 16px}
-.grid .card{position:relative;margin-top:14px;border-radius:4px 18px 18px 18px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--t1);font-weight:700;color:var(--tx)}
-.grid .card:before{content:"";position:absolute;top:-14px;left:-1.5px;width:46%;height:14px;background:inherit;border:1.5px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0}
-.grid .card:nth-child(4n+2){background:var(--t2)}.grid .card:nth-child(4n+3){background:var(--t3)}.grid .card:nth-child(4n+4){background:var(--t4)}
-.grid .add{background:transparent!important;border-style:dashed;box-shadow:none}.grid .add:before{display:none}
-.card,.w,#af,.txt,.face,.empty{border-color:var(--bd)}
-.rv{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.badge{width:auto;min-width:56px;padding:0 10px;border-radius:999px;font-size:22px;border:1.5px solid var(--ink)}
-.btn,.rb{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.btn:active,.rb:active{transform:translate(3px,3px);box-shadow:none}
-.btn.alt,.ghost{border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);color:var(--tx)}
-.btn.alt{background:var(--gl2)}
-.big{text-shadow:3px 3px 0 var(--ac)}
-.back{background:var(--ac);color:var(--acx)}
-.stage[data-d="r"] .face{box-shadow:0 0 0 4px var(--ok)}.stage[data-d="l"] .face{box-shadow:0 0 0 4px var(--no)}
-.fb.r{background:var(--no)}
-.chip.hot{background:var(--ac);color:var(--acx);border-color:var(--ink)}
-.bar i{background:var(--ac)}.gc.s{background:var(--ac);color:var(--acx);border-color:var(--ink)}.gc.f{background:var(--or);color:#fff}
-.m.user{border-color:var(--ink)}
-input,textarea{border-color:var(--bd)}
-@media(max-width:480px){h1{font-size:26px}.logo{font-size:30px}}
-nav button{padding:10px 16px!important;font-size:13px}
+@media(max-width:480px){h1{font-size:26px}.logo{font-size:30px}.row{flex-direction:column}nav button{padding:10px 16px}}
 .seg{display:flex;flex-wrap:wrap;gap:12px}.seg .on{background:var(--ac);color:var(--acx)}
 .sw{display:flex;flex-wrap:wrap;gap:16px}
 .swb{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;padding:0}
@@ -144,7 +104,6 @@ nav button{padding:10px 16px!important;font-size:13px}
 .cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}
 .ivr{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ivr span{flex:1}.ivr input{width:96px}
 .ivr select{font:inherit;color:var(--tx);background:var(--gl2);border:1.5px solid var(--bd);border-radius:14px;padding:12px}
-nav button{padding:10px 11px!important;font-size:12px}
 .page{font:19px/1.85 Georgia,"Times New Roman",serif;background:var(--gl2);border:1.5px solid var(--bd);border-radius:20px;padding:22px;margin:16px 0;box-shadow:var(--sh)}.page p{margin:0 0 1em;text-indent:1.5em}
 .wd{cursor:pointer;border-radius:4px}.wd:hover{background:var(--ac);color:var(--acx)}.wd.kn{border-bottom:2px solid var(--or)}
 #pop{position:absolute;z-index:20;display:none;background:var(--gl2);color:var(--tx);border:1.5px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink);padding:14px;font:14px/1.5 "IBM Plex Mono",monospace}
@@ -156,10 +115,9 @@ details.paste{margin:14px 0}details summary{cursor:pointer;list-style:none;displ
 .st.rd{background:color-mix(in srgb,var(--ac) 28%,transparent);border-radius:4px}
 .lw{background:var(--gl2);border:1.5px solid var(--ink);border-radius:20px;box-shadow:3px 3px 0 var(--ink);padding:18px;margin:18px 0}
 .lwh{display:flex;gap:8px;margin-bottom:10px}.lwt{font:400 24px "Alfa Slab One",Georgia,serif;margin-bottom:6px}
-#lm,#pm{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;font-size:13px;color:var(--tx);background-color:var(--gl2);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;border:1.5px solid var(--ink);border-radius:999px;padding:11px 32px 11px 16px;min-width:0;max-width:170px;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--ink)}
+#lm,#pm{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;font-size:13px;color:var(--tx);background-color:var(--gl2);border:1.5px solid var(--ink);border-radius:999px;padding:11px 32px 11px 16px;min-width:0;max-width:170px;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--ink)}
 .prow #pm{max-width:none}
 input,textarea,select{font-size:16px!important}
-.gi{font-size:17px!important}
 .cin{align-items:flex-end;gap:10px}
 .cin textarea{display:block;min-height:50px;line-height:1.4;padding:13px 18px;border-radius:25px;overflow-y:auto}
 .cin .ghost,.cin .btn{height:50px;min-width:50px;padding:0 18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
@@ -172,7 +130,9 @@ input,textarea,select{font-size:16px!important}
 </div>
 <div id="toast"></div>
 <script>
-let IV=[5,24,48,120,240,360].map(h=>h*36e5); // 5ч, 1д, 2д, 5д, 10д, 15д (дальше — каждые 15 дней)
+const PROXY_URL = "ВАШ_ПРОКСИ_URL"; // ← вставь сюда ссылку с Cloudflare Worker
+
+let IV=[5,24,48,120,240,360].map(h=>h*36e5);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S={mods:[],last:null};
@@ -195,7 +155,7 @@ function render(){
 function rHome(m){
   const d=dueList().length,tot=S.mods.reduce((a,x)=>a+x.words.length,0),lr=S.mods.reduce((a,x)=>a+x.words.filter(w=>w.st>=3).length,0),c=LW.cur;
   m.innerHTML=`<h1>Привет</h1><p class="note">слова · карточки · лучшие дни</p><div class="stats"><div><b>${tot}</b><span>всего слов</span></div><div><b>${lr}</b><span>выучено</span></div><div><b>${d}</b><span>к повторению</span></div></div><div class="pbar"><i style="width:${tot?lr/tot*100:0}%"></i></div><small>Выучено: слово верно вспомнили 3 раза подряд</small><div class="lw"><div class="lwh"><span class="chip">${S.cfg.lvl||'B1'}</span>${c&&c.k?`<span class="chip">${esc(c.k)}</span>`:''}</div>${LW.load?'<div class="lwt">Подбираю…</div>':c?`<div class="lwt">${esc(c.t)}</div><div>${esc(c.tr)}</div><div class="exs">${esc(c.ex||'')}</div>`:'<div class="mu">Нажмите «Новое слово», чтобы получить слово или фразу вашего уровня.</div>'}<div class="bar2"><button class="btn" data-act="nextw">Новое слово</button>${c?`<select id="lm" class="ivu">${S.mods.map(x=>`<option value="${x.id}" ${x.id===S.rdMod?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">Новый модуль «Слова дня»</option>'}</select><button class="btn alt" data-act="addw">В словарь</button><button class="ghost" data-act="say" data-t="${esc(c.t)}">Озвучить</button>`:''}</div></div>
-  <div class="card rv" data-act="open-review"><div><b style="font-size:18px"> Повторение</b><small>Слова по кривой запоминания</small></div><span class="badge">${d}</span></div>
+  <div class="card rv" data-act="open-review"><div><b style="font-size:18px">Повторение</b><small>Слова по кривой запоминания</small></div><span class="badge">${d}</span></div>
   <h2>Мои модули</h2><div class="grid">${S.mods.map(x=>`<div class="card" data-act="open-mod" data-id="${x.id}"><b>${esc(x.name)}</b><small>${x.words.length} слов</small></div>`).join('')}<div class="card add" data-act="new-mod">＋ Новый модуль</div></div>`;
 }
 function rMod(m){
@@ -205,7 +165,7 @@ function rMod(m){
   if(rv){
     const all=[];S.mods.forEach(x=>x.words.forEach(w=>{if(w.due!=null)all.push({m:x,w})}));all.sort((a,b)=>a.w.due-b.w.due);
     const d=dueList().length;
-    h+=`<h1> Повторение</h1><p class="mu">Системный модуль: сюда слова попадают сами по кривой запоминания. К повторению сейчас: <b>${d}</b> · всего в кривой: ${all.length}</p>
+    h+=`<h1>Повторение</h1><p class="mu">Системный модуль: сюда слова попадают сами по кривой запоминания. К повторению сейчас: <b>${d}</b> · всего в кривой: ${all.length}</p>
     <div class="bar2"><div><button class="btn" data-act="study-review" ${d?'':'disabled'}>Повторять (${d})</button>${S.sess&&S.sess.review?`<button class="btn" data-act="resume">Продолжить (${S.sess.review.q.length})</button>`:''}<button class="btn alt" data-act="ex" ${all.length?'':'disabled'}>Упражняться</button><button class="btn alt" data-act="ws" ${all.length?'':'disabled'}>Филворд</button><button class="btn alt" data-act="tx" ${all.length?'':'disabled'}>Текст с пропусками</button></div></div>
     ${all.length?all.map(({m:x,w})=>wordRow(w,x.name,false)).join(''):'<div class="empty">Пока пусто. Свайпните слово вправо или влево в любом модуле, и оно попадёт сюда.</div>'}`;
   }else{
@@ -213,7 +173,7 @@ function rMod(m){
     <form id="af" autocomplete="off"><div class="row"><input id="wi" placeholder="Новое слово или фраза…" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="ab" type="submit">Добавить</button></div>
     <input id="ti" placeholder="Свой перевод (необязательно: если заполнить, ИИ не используется)"></form>
     <details class="paste"><summary class="ghost">Быстрая вставка списка (без ИИ)</summary><p class="mu">По одному слову на строку: слово — перевод — пример. Разделитель: тире, | или Tab.</p><textarea id="qi" rows="7" placeholder="apple — яблоко — I eat an apple. — Я ем яблоко."></textarea><button class="btn" data-act="qadd" style="margin-top:12px">Добавить список</button></details>
-    <div class="bar2"><span class="mu">${M.words.length} слов</span><div>${S.sess&&S.sess[M.id]?`<button class="btn" data-act="resume">Продолжить (${S.sess[M.id].q.length})</button> `:''}<button class="btn" data-act="study" ${M.words.length?'':'disabled'}>Учить все</button> <button class="btn alt" data-act="ex" ${M.words.length?'':'disabled'}> Упражняться</button> <button class="btn alt" data-act="ws" ${M.words.length?'':'disabled'}>Филворд</button> <button class="btn alt" data-act="tx" ${M.words.length?'':'disabled'}>Текст с пропусками</button> <button class="ghost danger" data-act="del-mod">${confirmDel?'Точно удалить?':'Удалить модуль'}</button></div></div>
+    <div class="bar2"><span class="mu">${M.words.length} слов</span><div>${S.sess&&S.sess[M.id]?`<button class="btn" data-act="resume">Продолжить (${S.sess[M.id].q.length})</button> `:''}<button class="btn" data-act="study" ${M.words.length?'':'disabled'}>Учить все</button> <button class="btn alt" data-act="ex" ${M.words.length?'':'disabled'}>Упражняться</button> <button class="btn alt" data-act="ws" ${M.words.length?'':'disabled'}>Филворд</button> <button class="btn alt" data-act="tx" ${M.words.length?'':'disabled'}>Текст с пропусками</button> <button class="ghost danger" data-act="del-mod">${confirmDel?'Точно удалить?':'Удалить модуль'}</button></div></div>
     ${M.words.length?M.words.map(w=>wordRow(w,'',true)).join(''):'<div class="empty">В модуле пока нет слов. Введите первое выше.</div>'}`;
   }
   m.innerHTML=h;
@@ -223,13 +183,13 @@ function rMod(m){
 function wordRow(w,modName,del){
   return `<div class="w"><div><b>${esc(w.en)}</b> <span class="mu">${esc(w.ph||'')}</span><div class="trs">${esc(w.tr)}</div>${w.ex?`<div class="exs">${esc(w.ex)}</div>`:''}${modName?`<small>${esc(modName)}</small>`:''}</div><div class="side"><button class="x" data-act="say" data-t="${esc(w.en)}" title="Озвучить">${SPK}</button><span class="chip ${isDue(w)?'hot':''}">${status(w)}</span>${del?`<button class="x" data-act="del-word" data-id="${w.id}" title="Удалить">✕</button>`:''}</div></div>`;
 }
-/* ---------- ИИ ---------- */
+/* ---------- ИИ (DeepSeek через прокси) ---------- */
 let SM=null;
-async function sm(){if(SM)return SM;try{if(window.claude)SM=await claude.use('sample')}catch(e){}if(!SM&&getKey())SM=apiSample();return SM}
+async function sm(){if(SM)return SM;SM=apiSample();return SM}
 const errMsg=e=>e&&e.code==='not_granted'?'Нет разрешения на использование ИИ':e&&e.code==='rate_limited'?'Слишком много запросов, подождите минуту':(e&&e.message)||'неизвестная ошибка';
 async function translate(en){
-  const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках или введите свой перевод');
-  const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Верни ТОЛЬКО JSON без пояснений: {"ph":"транскрипция","tr":"полный перевод: все основные значения на русском, сгруппированные по частям речи, каждая часть речи с новой строки, например «сущ.: …», «гл.: …»; значения через запятую, самые частые первыми","ex":"один короткий пример на английском — его перевод на русском"}`,{modelTier:'quick'});
+  const s=await sm();if(!s)throw new Error('ИИ недоступен');
+  const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Верни ТОЛЬКО JSON: {"ph":"транскрипция","tr":"полный перевод: все основные значения, каждая часть речи с новой строки","ex":"пример на английском — перевод"}`,{modelTier:'quick'});
   if(!r||!r.tr)throw new Error('ИИ вернул пустой ответ');
   return {tr:String(r.tr),ph:String(r.ph||''),ex:String(r.ex||'')};
 }
@@ -246,7 +206,7 @@ async function addWord(){
 function pickVoice(){
   const L=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]/i.test(v.lang));if(!L.length)return null;
   const want=S.acc==='GB'?/en[-_]GB/i:/en[-_]US/i;
-  const sc=v=>(want.test(v.lang)?100:/en[-_](US|GB)/i.test(v.lang)?20:0)+(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced/i.test(v.name)?50:0)+(/google/i.test(v.name)?30:0)+(/samantha|daniel|serena|aria|jenny|guy|ava|allison|karen|oliver/i.test(v.name)?15:0)-(/espeak|compact/i.test(v.name)?80:0);
+  const sc=v=>(want.test(v.lang)?100:/en[-_](US|GB)/i.test(v.lang)?20:0)+(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced/i.test(v.name)?50:0)+(/google/i.test(v.name)?30:0)+(/espeak|compact/i.test(v.name)?-80:0);
   return L.sort((a,b)=>sc(b)-sc(a))[0];
 }
 function speak(t){
@@ -255,6 +215,7 @@ function speak(t){
   if(v){u.voice=v;u.lang=v.lang}else u.lang=S.acc==='GB'?'en-GB':'en-US';
   u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 /* ---------- Карточки ---------- */
 function startStudy(items,back,key){if(!items.length)return;ST={q:shuffle(items.slice()),total:items.length,done:0,flip:false,back,key};V={n:'study'};saveSess();render()}
 function rStudy(m){
@@ -293,7 +254,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')fly(1);else if(e.key==='ArrowLeft')fly(-1);
   else if(e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();ST.flip=!ST.flip;$('.fc').classList.toggle('flip',ST.flip)}
 });
-/* ---------- Чат с ИИ ---------- */
 /* ---------- Упражнения ---------- */
 const short=t=>String(t||'').split('\n')[0].replace(/^[^:]{1,12}:\s*/,'').split(/[,;]/).slice(0,2).map(x=>x.trim()).filter(Boolean).join(', ')||String(t||'');
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
@@ -303,7 +263,7 @@ const sp=t=>{const p=String(t||'').split(/\s[—–-]\s/);return [p[0].trim(),p.
 let EX=null,WS=null,exBusy=false;
 async function fillEx(M){
   const ms=M.words.filter(w=>!w.ex).slice(0,12);if(!ms.length)return;
-  const s=await sm();if(!s)return;toast('Готовлю примеры…');
+  const s=await sm();if(!s)return;
   try{
     let r=await s.json(`Для каждого английского слова придумай короткое естественное предложение (4–9 слов) с этим словом. Формат: «английское предложение — перевод на русский». Слова: ${ms.map(w=>w.en).join(', ')}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick'});
     if(!Array.isArray(r))r=r&&(r.items||r.words)||[];
@@ -384,10 +344,9 @@ function rWs(m){
   m.innerHTML=`<div class="top"><button class="ghost" data-act="xmod">✕ Выйти</button><span class="mu">Найдено ${f} из ${WS.w.length}</span></div><h1 style="font-size:30px">Филворд</h1><p class="mu">Нажмите первую и последнюю букву слова. Слова идут → ↓ ↘ ↗ и в обратную сторону.</p>
   <div class="gws" style="grid-template-columns:repeat(${WS.n},1fr)">${WS.g.map((c,i)=>`<button class="gc ${WS.f.has(i)?'f':''} ${WS.s===i?'s':''}" data-act="gc" data-v="${i}">${c}</button>`).join('')}</div>
   <h2>Найдите слова</h2><div class="row2">${WS.w.map(x=>`<span class="chip ${x.d?'hot':''}">${esc(x.d?x.en:x.clue)}</span>`).join('')}</div>
-  ${win?'<div class="fb g"> Все слова найдены!</div><button class="btn" data-act="ws">Новый филворд</button>':''}`;
+  ${win?'<div class="fb g">Все слова найдены!</div><button class="btn" data-act="ws">Новый филворд</button>':''}`;
 }
 /* ---------- Текст с пропусками ---------- */
-const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 let TX=null;
 async function startTx(){
   const M=mod(V.id);if(!M||!M.words.length||(TX&&TX.load))return;
@@ -398,8 +357,8 @@ async function startTx(){
   TX=me;V={n:'tx',id:M.id};render();window.scrollTo(0,0);
   if(reset)toast('Все слова пройдены, начинаем новый круг');
   try{
-    const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
-    const r=await s.json(`Напиши связный интересный текст на английском (уровень B1, 12–20 предложений, можно с абзацами). Тема и сюжет должны быть новыми и необычными, не похожими на прежние тексты: ${(M.titles||[]).slice(-8).join('; ')||'пока нет'}. Зерно: ${Math.random()}. Каждое слово из списка нужно использовать в тексте РОВНО ОДИН раз, в точности в той форме, как оно дано, без изменения формы. На месте слова поставь маркер {N}, где N — номер слова из списка, а само слово не пиши. Слова: ${ws.map((w,i)=>(i+1)+'. '+w.en).join('; ')}. Верни ТОЛЬКО JSON {"title":"заголовок","text":"текст с маркерами"}`,{modelTier:'quick',cache:false});
+    const s=await sm();if(!s)throw new Error('ИИ недоступен');
+    const r=await s.json(`Напиши связный интересный текст на английском (уровень B1, 12–20 предложений, можно с абзацами). Тема и сюжет должны быть новыми и необычными, не похожими на прежние тексты: ${(M.titles||[]).slice(-8).join('; ')||'пока нет'}. Зерно: ${Math.random()}. Каждое слово из списка нужно использовать в тексте РОВНО ОДИН раз, в точности в той форме, как оно дано, без изменения формы. На месте слова поставь маркер {N}, где N — номер слова из списка, а само слово не пиши. Слова: ${ws.map((w,i)=>(i+1)+'. '+w.en).join('; ')}. Верни ТОЛЬКО JSON {"title":"заголовок","text":"текст с маркерами"}`,{modelTier:'quick'});
     const t=String(r&&r.text||''),items=ws.map((w,i)=>({w,n:i+1})).filter(x=>t.includes('{'+x.n+'}'));
     if(items.length<Math.min(3,ws.length))throw new Error('ИИ не смог составить текст, попробуйте ещё раз');
     me.items=items;me.title=String(r.title||'Текст');M.titles=(M.titles||[]).concat(me.title).slice(-12);save();me.text=t;me.load=false;
@@ -443,7 +402,7 @@ document.addEventListener('keydown',e=>{
 async function fresh(ws){
   const s=await sm();if(!s||!ws.length)return;
   try{
-    const r=await s.json(`Для каждого английского слова придумай НОВОЕ короткое естественное предложение (4–9 слов) с этим словом. Предложения должны быть разными по теме и конструкции и не совпадать с уже использованными (поле used). Формат: «английское предложение — перевод на русский». Данные: ${JSON.stringify(ws.map(w=>({en:w.en,used:(w.hist||[]).slice(-6)})))}. Зерно: ${Math.random()}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',cache:false});
+    const r=await s.json(`Для каждого английского слова придумай НОВОЕ короткое естественное предложение (4–9 слов) с этим словом. Предложения должны быть разными по теме и конструкции и не совпадать с уже использованными (поле used). Формат: «английское предложение — перевод на русский». Данные: ${JSON.stringify(ws.map(w=>({en:w.en,used:(w.hist||[]).slice(-6)})))}. Зерно: ${Math.random()}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick'});
     (Array.isArray(r)?r:r&&r.items||[]).forEach(x=>{const w=ws.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex){const e=sp(x.ex)[0];if(!(w.hist||[]).includes(e)){w.fx=String(x.ex);w.hist=(w.hist||[]).concat(e).slice(-10)}}});save();
   }catch(e){}
 }
@@ -474,17 +433,16 @@ function rSet(m){
   m.innerHTML=`<h1>Настройки</h1>
   <h2>Уровень слов на главной</h2><div class="seg">${['B1','B2','C1','C2'].map(k=>`<button class="ghost ${(c.lvl||'B1')===k?'on':''}" data-act="lvl" data-id="${k}">${k}</button>`).join('')}</div>
   <h2>Голос чтения книг</h2><select id="vs" class="ivu" style="width:100%"><option value="">Авто: мужской, уютный</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${c.voice===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>
-  <h2>ИИ вне claude.ai</h2><p class="mu">Если сайт открыт не внутри claude.ai (например, на GitHub), вставьте ключ API Anthropic. Он хранится только в этом браузере.</p><input id="ak" type="password" placeholder="sk-ant-…" autocomplete="off" value="${esc(getKey())}"><small id="aks">${getKey()?'Ключ сохранён на этом устройстве':'Ключ не задан'}</small>
+  <h2>ИИ (DeepSeek)</h2><p class="mu">Ключ API хранится в Cloudflare Worker. В браузере ничего вводить не нужно.</p>
   <h2>Резервная копия</h2><p class="mu">Перенос данных между устройствами файлом.</p><div class="seg"><button class="ghost" data-act="exp">Скачать копию</button><label class="ghost" style="cursor:pointer">Загрузить копию<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
   <h2>Синхронизация</h2><p class="mu" id="sy">${SYT[SYNC]}</p><button class="ghost" data-act="sync">Синхронизировать сейчас</button>
   <h2>Тема</h2><div class="seg">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([k,t])=>`<button class="ghost ${c.th===k?'on':''}" data-act="th" data-id="${k}">${t}</button>`).join('')}</div>
   <h2>Акцентный цвет</h2><div class="sw">${P.map(([n,v])=>`<button class="swb ${c.ac===v?'on':''}" title="${n}" data-act="ac" data-id="${v||'def'}" style="background:${v||'#ff3d8b'}"></button>`).join('')}<label class="swb cust" title="Свой цвет"><input type="color" id="cc" value="${c.ac||'#ff3d8b'}"></label></div>
-  <h2>Интервалы повторений</h2><p class="mu">Через сколько слово вернётся после каждого «знаю». После последнего шага интервал не растёт. Новые значения влияют только на следующие свайпы.</p>
+  <h2>Интервалы повторений</h2><p class="mu">Через сколько слово вернётся после каждого «знаю».</p>
   ${c.iv.map((h,i)=>{const d=h>=24&&h%24===0;return `<div class="ivr"><span>${i+1}-е повторение</span><input type="number" min="0.1" step="any" class="ivn" value="${d?h/24:h}"><select class="ivu"><option value="1" ${d?'':'selected'}>ч</option><option value="24" ${d?'selected':''}>дн</option></select></div>`}).join('')}
   <div class="bar2"><button class="btn" data-act="ivs">Сохранить</button><button class="ghost" data-act="ivr">Сбросить</button></div>`;
   $('#cc').oninput=e=>{c.ac=e.target.value;applyCfg();save()};
   $('#vs').onchange=e=>{c.voice=e.target.value;save()};
-  $('#ak').oninput=e=>{const v=e.target.value.trim();try{localStorage.setItem('lexi_key',v)}catch(_){}SM=null;const t=$('#aks');if(t)t.textContent=v?'Ключ сохранён на этом устройстве':'Ключ не задан'};
 }
 /* ---------- Книги ---------- */
 S.books=S.books||[];
@@ -527,7 +485,7 @@ async function wordPop(span){
   let p=$('#pop');if(!p){p=document.createElement('div');p.id='pop';document.body.appendChild(p)}
   p.style.display='block';p.innerHTML=`<div class="ph"><b>${esc(w)}</b><button class="x" data-act="say" data-t="${esc(w)}">${SPK}</button></div><div class="pt">Перевожу…</div>`;placePop(p,r);
   try{
-    const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
+    const s=await sm();if(!s)throw new Error('ИИ недоступен');
     const j=await s.json(`Контекст: «${ctx}». Слово из контекста: «${w}». Верни ТОЛЬКО JSON {"base":"начальная форма слова","ph":"транскрипция","ctx":"перевод слова именно в этом контексте","tr":"полный перевод начальной формы: все основные значения, каждая часть речи с новой строки","ex":"короткое предложение из контекста — перевод на русский"}`,{modelTier:'quick'});
     if(my!==POPT)return;
     POP={base:String(j.base||w),ph:String(j.ph||''),tr:String(j.tr||j.ctx||''),ex:String(j.ex||'')};
@@ -552,7 +510,7 @@ document.addEventListener('change',async e=>{
 document.addEventListener('keydown',e=>{if(V.n==='read'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='ArrowRight')bkPage(1);else if(e.key==='ArrowLeft')bkPage(-1)}});
 /* ---------- Синхронизация ---------- */
 let DB=null,UID=null,SYNC='off',sy=0;const sent={};
-const SYT={off:'Не подключена. Откройте сайт, войдя в аккаунт claude.ai.',load:'Синхронизирую…',on:'Включена: данные хранятся в вашем аккаунте.',err:'Ошибка синхронизации, попробуйте позже.'};
+const SYT={off:'Синхронизация доступна только внутри claude.ai.',load:'Синхронизирую…',on:'Включена: данные хранятся в вашем аккаунте.',err:'Ошибка синхронизации, попробуйте позже.'};
 const rcol=()=>DB.collection('data/users/'+UID);
 function updSync(){const e=$('#sy');if(e)e.textContent=SYT[SYNC]}
 function syncSoon(){if(!DB||SYNC==='load')return;clearTimeout(sy);sy=setTimeout(async()=>{try{await push();SYNC='on'}catch(e){SYNC='err'}updSync()},2000)}
@@ -654,8 +612,8 @@ async function nextLW(){
   if(!LW.items.length){
     LW.load=true;if(V.n==='home')render();
     try{
-      const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
-      const r=await s.json(`Выбери 20 разных единиц лексики уровня ${lv} по ориентиру Oxford 3000/5000 и Cambridge English Vocabulary Profile: смешай отдельные слова, фразовые глаголы, устойчивые фразы, коллокации и идиомы. Не повторяй: ${LW.seen.slice(-40).join(', ')||'ничего'}. Верни ТОЛЬКО JSON-массив [{"t":"единица","k":"слово|фразовый глагол|фраза|коллокация|идиома","tr":"перевод на русском","ex":"пример на английском — перевод"}]`,{modelTier:'quick',cache:false});
+      const s=await sm();if(!s)throw new Error('ИИ недоступен');
+      const r=await s.json(`Выбери 20 разных единиц лексики уровня ${lv} по ориентиру Oxford 3000/5000 и Cambridge English Vocabulary Profile: смешай отдельные слова, фразовые глаголы, устойчивые фразы, коллокации и идиомы. Не повторяй: ${LW.seen.slice(-40).join(', ')||'ничего'}. Верни ТОЛЬКО JSON-массив [{"t":"единица","k":"слово|фразовый глагол|фраза|коллокация|идиома","tr":"перевод на русском","ex":"пример на английском — перевод"}]`,{modelTier:'quick'});
       LW.items=(Array.isArray(r)?r:r&&r.items||[]).filter(x=>x&&x.t&&x.tr);
     }catch(e){LW.load=false;toast(errMsg(e));if(V.n==='home')render();return}
     LW.load=false;
@@ -670,40 +628,39 @@ function addLW(){
   if(m.words.some(w=>w.en.toLowerCase()===c.t.toLowerCase())){toast('Уже есть в «'+m.name+'»');return}
   m.words.unshift({id:uid(),en:c.t,tr:c.tr,ph:'',ex:c.ex||'',st:0,due:null});S.rdMod=m.id;save();toast('Добавлено в «'+m.name+'»');
 }
-/* ---------- ИИ вне claude.ai (свой ключ API), резервная копия ---------- */
-const MODELS={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5'};
-const getKey=()=>{try{return localStorage.getItem('lexi_key')||''}catch(e){return ''}};
+/* ---------- ИИ вне claude.ai: DeepSeek через прокси ---------- */
 function apiSample(){
   const call=async body=>{
-    const k=getKey();if(!k)throw new Error('Добавьте ключ API в Настройках');
-    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    const r=await fetch('https://deepseekpoxy.matveipavlovich0604.workers.dev/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('Ошибка '+r.status));return j;
   };
-  const txt=j=>(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');
+  const txt=j=>(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
   const s=async(input,o={})=>{
     const msgs=(typeof input==='string'?[{role:'user',content:input}]:input).map(m=>({role:m.role,content:m.content}));
     if(o.images&&o.images.length){
-      const im=await Promise.all([...o.images].map(f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({type:'image',source:{type:'base64',media_type:f.type||'image/jpeg',data:String(r.result).split(',')[1]}});r.onerror=rej;r.readAsDataURL(f)})));
-      const l=msgs[msgs.length-1];l.content=im.concat([{type:'text',text:l.content}]);
+      const im=await Promise.all([...o.images].map(f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({type:'image_url',image_url:{url:String(r.result)}});r.onerror=rej;r.readAsDataURL(f)})));
+      const l=msgs[msgs.length-1];l.content=[{type:'text',text:l.content},...im];
     }
-    const tools=(o.tools||[]).map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}));
+    const tools=(o.tools||[]).map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.inputSchema||{type:'object',properties:{}}}}));
     let text='';
     for(let i=0;i<10;i++){
-      const body={model:MODELS[o.modelTier]||MODELS.default,max_tokens:4000,messages:msgs};if(tools.length)body.tools=tools;
+      const body={model:'deepseek-chat',max_tokens:4000,messages:msgs};if(tools.length)body.tools=tools;
       const j=await call(body);text=txt(j);
-      if(j.stop_reason!=='tool_use')break;
-      msgs.push({role:'assistant',content:j.content});const res=[];
-      for(const b of j.content.filter(x=>x.type==='tool_use')){
-        const t=o.tools.find(x=>x.name===b.name);let out,err=false;
-        try{out=await t.execute(b.input||{})}catch(e){out=String(e.message||e);err=true}
-        res.push({type:'tool_result',tool_use_id:b.id,content:typeof out==='string'?out:JSON.stringify(out),is_error:err});
+      const tc=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.tool_calls;
+      if(!tc||!tc.length)break;
+      msgs.push(j.choices[0].message);
+      const res=[];
+      for(const t of tc){
+        const tool=o.tools.find(x=>x.name===t.function.name);let out,err=false;
+        try{out=await tool.execute(JSON.parse(t.function.arguments||'{}'))}catch(e){out=String(e.message||e);err=true}
+        res.push({role:'tool',tool_call_id:t.id,content:typeof out==='string'?out:JSON.stringify(out)});
       }
-      msgs.push({role:'user',content:res});
+      msgs.push(...res);
     }
     if(o.onText)o.onText({text});return {text};
   };
   s.json=async(p,o={})=>{
-    const j=await call({model:MODELS[o.modelTier]||MODELS.default,max_tokens:4000,messages:[{role:'user',content:p+'\n\nОтветь только валидным JSON без пояснений и без markdown.'}]});
+    const j=await call({model:'deepseek-chat',max_tokens:4000,messages:[{role:'user',content:p+'\n\nОтветь только валидным JSON без пояснений и без markdown.'}]});
     const t=txt(j).replace(/```json|```/g,'').trim(),m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t);
   };
   s.limits=async()=>({images:true});
@@ -761,11 +718,11 @@ function rChat(m){
   CH.forEach(x=>bubble(x.r,x.t));prev();
   $('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 }
-function prev(){const p=$('#prev');if(p)p.innerHTML=imgs.map((f,i)=>`<span class="chip"> ${esc(f.name||'фото')} <button class="x" data-act="rmimg" data-id="${i}">✕</button></span>`).join('')}
+function prev(){const p=$('#prev');if(p)p.innerHTML=imgs.map((f,i)=>`<span class="chip">${esc(f.name||'фото')} <button class="x" data-act="rmimg" data-id="${i}">✕</button></span>`).join('')}
 document.addEventListener('change',e=>{if(e.target.id==='fi'){imgs=imgs.concat([...e.target.files]).slice(0,6);e.target.value='';prev()}});
 async function send(){
   const ta=$('#ci');if(!ta||cbusy)return;const t=ta.value.trim();if(!t&&!imgs.length)return;
-  const s=await sm();if(!s){bubble('assistant','ИИ недоступен. Если сайт открыт не в claude.ai, добавьте ключ API в Настройках.');return}
+  const s=await sm();if(!s){bubble('assistant','ИИ недоступен. Проверьте PROXY_URL и секрет DEEPSEEK_API_KEY в Cloudflare.');return}
   const files=imgs.slice();imgs=[];ta.value='';ta.style.height='auto';prev();
   const txt=t||'Добавь слова с фото.';
   CH.push({r:'user',t:txt});bubble('user',(files.length?'Фото ×'+files.length+' ':'')+txt);
