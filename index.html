@@ -57,19 +57,23 @@ input::placeholder,textarea::placeholder{color:var(--mu)}
 .x{border:0;background:none;color:var(--mu);cursor:pointer;font-size:16px;padding:2px 6px}.x:hover{color:var(--no)}
 .top{display:flex;align-items:center;gap:14px;margin:10px 0}
 .bar{flex:1;height:10px;background:var(--gl);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);border-radius:999px;transition:width .3s}
-.stage{position:relative;perspective:1200px;height:min(58vh,400px);margin:26px 0}
+.stage{position:relative;perspective:1200px;height:clamp(250px,46vh,370px);margin:12px 0}
 #card{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .fc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}.fc.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:32px;background:var(--gl2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:auto;transition:box-shadow .2s}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;background:var(--gl2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;overflow:hidden;transition:box-shadow .2s}
+.face .in{width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:2px}
 .back{transform:rotateY(180deg);background:var(--ac);color:var(--acx)}
-.big{font-size:clamp(34px,9vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}
-.tr{font-size:21px;font-weight:600;white-space:pre-line}.ex{margin-top:16px;opacity:.75}
-.hint{margin-top:22px;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+.big{font-size:clamp(28px,7.4vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}
+.tr{font-size:clamp(15px,4.2vw,19px);font-weight:600;white-space:pre-line;line-height:1.35;width:100%}
+.ex{margin-top:4px;opacity:.85;font-size:13px;line-height:1.35;width:100%}
+.hint{margin-top:8px;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
 .stage[data-d="r"] .face{box-shadow:0 0 0 4px var(--ok),var(--sh)}.stage[data-d="l"] .face{box-shadow:0 0 0 4px var(--no),var(--sh)}
-.acts{display:flex;gap:16px}.rb{flex:1;font-size:17px;padding:16px;color:#fff}.rb.no{background:var(--no)}.rb.ok{background:var(--ok)}
-.spk{margin-top:18px;width:60px;height:60px;border-radius:50%;border:0;background:var(--or);color:#fff;box-shadow:0 8px 20px rgba(245,135,59,.45);cursor:pointer}
-.spk.sm{width:auto;height:auto;border-radius:999px;font:700 13px "Plus Jakarta Sans",sans-serif;padding:8px 16px;background:var(--gl2);color:#0e2e2a;box-shadow:none}
-.spk svg{width:28px;height:28px}.spk.sm svg{width:18px;height:18px}
+.acts{display:flex;gap:12px;margin-top:8px}.rb{flex:1;font-size:16px;padding:13px;color:#fff}.rb.no{background:var(--no)}.rb.ok{background:var(--ok)}
+.spk{margin-top:8px;width:44px;height:44px;border-radius:50%;border:0;background:var(--or);color:#fff;box-shadow:0 6px 14px rgba(245,135,59,.4);cursor:pointer;flex-shrink:0}
+.spk.sm{margin-top:6px;width:auto;height:auto;border-radius:999px;font:700 12px "IBM Plex Mono",monospace;padding:6px 12px;background:var(--gl2);color:var(--tx);box-shadow:none;border:1.5px solid var(--ink)}
+.spk svg{width:22px;height:22px}.spk.sm svg{width:14px;height:14px;vertical-align:middle}
+.khint{font-size:12px;margin:8px 0}
+@media(max-width:600px){.khint{display:none}}
 #msgs{display:flex;flex-direction:column;gap:14px;margin:16px 0}
 .m{max-width:88%;padding:12px 16px;border-radius:22px;white-space:pre-wrap;word-break:break-word}
 .m.user{align-self:flex-end;background:var(--ac);color:var(--acx);border-color:transparent;border-bottom-right-radius:6px}.m.assistant{align-self:flex-start;border-bottom-left-radius:6px}
@@ -172,7 +176,7 @@ input,textarea,select{font-size:16px!important}
 </div>
 <div id="toast"></div>
 <script>
-let IV=[5,24,48,120,240,360].map(h=>h*36e5); // 5ч, 1д, 2д, 5д, 10д, 15д (дальше — каждые 15 дней)
+let IV=[5,24,48,120,240,360].map(h=>h*36e5);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let S={mods:[],last:null};
@@ -225,11 +229,11 @@ function wordRow(w,modName,del){
 }
 /* ---------- ИИ ---------- */
 let SM=null;
-async function sm(){if(SM)return SM;try{if(window.claude)SM=await claude.use('sample')}catch(e){}if(!SM&&getKey())SM=apiSample();return SM}
+async function sm(){if(SM)return SM;try{if(window.claude)SM=await claude.use('sample')}catch(e){}if(!SM)SM=apiSample();return SM}
 const errMsg=e=>e&&e.code==='not_granted'?'Нет разрешения на использование ИИ':e&&e.code==='rate_limited'?'Слишком много запросов, подождите минуту':(e&&e.message)||'неизвестная ошибка';
 async function translate(en){
-  const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках или введите свой перевод');
-  const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Верни ТОЛЬКО JSON без пояснений: {"ph":"транскрипция","tr":"полный перевод: все основные значения на русском, сгруппированные по частям речи, каждая часть речи с новой строки, например «сущ.: …», «гл.: …»; значения через запятую, самые частые первыми","ex":"один короткий пример на английском — его перевод на русском"}`,{modelTier:'quick'});
+  const s=await sm();if(!s)throw new Error('ИИ недоступен: проверьте настройки Worker');
+  const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Верни ТОЛЬКО JSON: {"ph":"транскрипция","tr":"1–3 самых частых перевода на русском через запятую. Если у слова одно основное значение — только его. Без перечисления всех редких значений и лишних синонимов.","ex":"один короткий пример на английском — перевод на русском"}`,{modelTier:'quick',maxTokens:500});
   if(!r||!r.tr)throw new Error('ИИ вернул пустой ответ');
   return {tr:String(r.tr),ph:String(r.ph||''),ex:String(r.ex||'')};
 }
@@ -262,9 +266,9 @@ function rStudy(m){
   if(!ST.q.length){m.innerHTML=`<div class="empty" style="padding-top:60px"><h1>Готово!</h1><p>Вы прошли все карточки (${ST.total}). Слова добавлены в «Повторение» по кривой запоминания.</p><button class="btn" data-act="exit">Вернуться</button></div>`;return}
   const c=ST.q[0].w,ee=(c.ex||'').split(/\s[—–-]\s/)[0];
   m.innerHTML=`<div class="top"><button class="ghost" data-act="exit">✕</button><div class="bar"><i style="width:${ST.done/ST.total*100}%"></i></div><span class="mu">${ST.done}/${ST.total}</span></div>
-  <div class="stage"><div id="card"><div class="fc ${ST.flip?'flip':''}"><div class="face"><div class="big">${esc(c.en)}</div>${c.ph?`<div class="mu">${esc(c.ph)}</div>`:''}<button class="spk" data-act="say" data-t="${esc(c.en)}" aria-label="Озвучить">${SPK}</button><small class="hint">нажмите, чтобы перевернуть</small></div><div class="face back"><div class="tr">${esc(c.tr)}</div>${c.ex?`<div class="ex">${esc(c.ex)}</div><button class="spk sm" data-act="say" data-t="${esc(ee)}">${SPK} пример</button>`:''}</div></div></div></div>
+  <div class="stage"><div id="card"><div class="fc ${ST.flip?'flip':''}"><div class="face"><div class="in"><div class="big">${esc(c.en)}</div>${c.ph?`<div class="mu">${esc(c.ph)}</div>`:''}<button class="spk" data-act="say" data-t="${esc(c.en)}" aria-label="Озвучить">${SPK}</button></div><small class="hint">нажмите, чтобы перевернуть</small></div><div class="face back"><div class="in"><div class="tr">${esc(c.tr)}</div>${c.ex?`<div class="ex">${esc(c.ex)}</div>`:''}</div>${c.ex?`<button class="spk sm" data-act="say" data-t="${esc(ee)}">${SPK} пример</button>`:''}</div></div></div></div>
   <div class="acts"><button class="rb no" data-act="no">✗ Не знаю</button><button class="rb ok" data-act="yes">✓ Знаю</button></div>
-  <p class="mu c">Стрелки ← / →: не знаю / знаю (или свайп) · ↑ / ↓ или пробел: перевернуть</p><div class="bar2" style="justify-content:center"><button class="ghost" data-act="auto">${S.auto===false?'Автоозвучка: выкл.':'Автоозвучка: вкл.'}</button><button class="ghost" data-act="acc">Акцент: ${S.acc==='GB'?'британский':'американский'}</button></div>`;
+  <p class="mu c khint">Стрелки ← / →: не знаю / знаю (или свайп) · ↑ / ↓ или пробел: перевернуть</p><div class="bar2" style="justify-content:center;margin:10px 0"><button class="ghost" data-act="auto">${S.auto===false?'Автоозвучка: выкл.':'Автоозвучка: вкл.'}</button><button class="ghost" data-act="acc">Акцент: ${S.acc==='GB'?'британский':'американский'}</button></div>`;
   bindCard();if(S.auto!==false)setTimeout(()=>speak(c.en),300);
 }
 function bindCard(){
@@ -293,7 +297,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')fly(1);else if(e.key==='ArrowLeft')fly(-1);
   else if(e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();ST.flip=!ST.flip;$('.fc').classList.toggle('flip',ST.flip)}
 });
-/* ---------- Чат с ИИ ---------- */
 /* ---------- Упражнения ---------- */
 const short=t=>String(t||'').split('\n')[0].replace(/^[^:]{1,12}:\s*/,'').split(/[,;]/).slice(0,2).map(x=>x.trim()).filter(Boolean).join(', ')||String(t||'');
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
@@ -305,7 +308,7 @@ async function fillEx(M){
   const ms=M.words.filter(w=>!w.ex).slice(0,12);if(!ms.length)return;
   const s=await sm();if(!s)return;toast('Готовлю примеры…');
   try{
-    let r=await s.json(`Для каждого английского слова придумай короткое естественное предложение (4–9 слов) с этим словом. Формат: «английское предложение — перевод на русский». Слова: ${ms.map(w=>w.en).join(', ')}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick'});
+    let r=await s.json(`Для каждого английского слова придумай короткое естественное предложение (4–9 слов) с этим словом. Формат: «английское предложение — перевод на русский». Слова: ${ms.map(w=>w.en).join(', ')}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',maxTokens:900});
     if(!Array.isArray(r))r=r&&(r.items||r.words)||[];
     r.forEach(x=>{const w=ms.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex)w.ex=String(x.ex)});save();
   }catch(e){}
@@ -398,8 +401,8 @@ async function startTx(){
   TX=me;V={n:'tx',id:M.id};render();window.scrollTo(0,0);
   if(reset)toast('Все слова пройдены, начинаем новый круг');
   try{
-    const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
-    const r=await s.json(`Напиши связный интересный текст на английском (уровень B1, 12–20 предложений, можно с абзацами). Тема и сюжет должны быть новыми и необычными, не похожими на прежние тексты: ${(M.titles||[]).slice(-8).join('; ')||'пока нет'}. Зерно: ${Math.random()}. Каждое слово из списка нужно использовать в тексте РОВНО ОДИН раз, в точности в той форме, как оно дано, без изменения формы. На месте слова поставь маркер {N}, где N — номер слова из списка, а само слово не пиши. Слова: ${ws.map((w,i)=>(i+1)+'. '+w.en).join('; ')}. Верни ТОЛЬКО JSON {"title":"заголовок","text":"текст с маркерами"}`,{modelTier:'quick',cache:false});
+    const s=await sm();if(!s)throw new Error('ИИ недоступен');
+    const r=await s.json(`Напиши связный текст на английском (уровень B1, 10–15 предложений). Тема новая: ${(M.titles||[]).slice(-5).join('; ')||'нет'}. Зерно: ${Math.random()}. Каждое слово из списка используй РОВНО ОДИН раз, в точности в той форме. На месте слова поставь {N} (номер из списка), само слово не пиши. Слова: ${ws.map((w,i)=>(i+1)+'. '+w.en).join('; ')}. Верни ТОЛЬКО JSON {"title":"заголовок","text":"текст с маркерами"}`,{modelTier:'quick',maxTokens:1600,cache:false});
     const t=String(r&&r.text||''),items=ws.map((w,i)=>({w,n:i+1})).filter(x=>t.includes('{'+x.n+'}'));
     if(items.length<Math.min(3,ws.length))throw new Error('ИИ не смог составить текст, попробуйте ещё раз');
     me.items=items;me.title=String(r.title||'Текст');M.titles=(M.titles||[]).concat(me.title).slice(-12);save();me.text=t;me.load=false;
@@ -443,7 +446,7 @@ document.addEventListener('keydown',e=>{
 async function fresh(ws){
   const s=await sm();if(!s||!ws.length)return;
   try{
-    const r=await s.json(`Для каждого английского слова придумай НОВОЕ короткое естественное предложение (4–9 слов) с этим словом. Предложения должны быть разными по теме и конструкции и не совпадать с уже использованными (поле used). Формат: «английское предложение — перевод на русский». Данные: ${JSON.stringify(ws.map(w=>({en:w.en,used:(w.hist||[]).slice(-6)})))}. Зерно: ${Math.random()}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',cache:false});
+    const r=await s.json(`Для каждого слова придумай НОВОЕ короткое предложение (4–8 слов) с этим словом. Разные темы. Формат: «английское предложение — перевод на русский». Не повторяй: ${JSON.stringify(ws.map(w=>({en:w.en,used:(w.hist||[]).slice(-4)})))}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',maxTokens:900,cache:false});
     (Array.isArray(r)?r:r&&r.items||[]).forEach(x=>{const w=ws.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex){const e=sp(x.ex)[0];if(!(w.hist||[]).includes(e)){w.fx=String(x.ex);w.hist=(w.hist||[]).concat(e).slice(-10)}}});save();
   }catch(e){}
 }
@@ -474,17 +477,15 @@ function rSet(m){
   m.innerHTML=`<h1>Настройки</h1>
   <h2>Уровень слов на главной</h2><div class="seg">${['B1','B2','C1','C2'].map(k=>`<button class="ghost ${(c.lvl||'B1')===k?'on':''}" data-act="lvl" data-id="${k}">${k}</button>`).join('')}</div>
   <h2>Голос чтения книг</h2><select id="vs" class="ivu" style="width:100%"><option value="">Авто: мужской, уютный</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${c.voice===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>
-  <h2>ИИ вне claude.ai</h2><p class="mu">Если сайт открыт не внутри claude.ai (например, на GitHub), вставьте ключ API Anthropic. Он хранится только в этом браузере.</p><input id="ak" type="password" placeholder="sk-ant-…" autocomplete="off" value="${esc(getKey())}"><small id="aks">${getKey()?'Ключ сохранён на этом устройстве':'Ключ не задан'}</small>
+  <h2>Синхронизация устройств</h2><p class="mu" id="sy">${SYT[SYNC]}</p><input id="syid" placeholder="Код синхронизации" value="${esc(SYNC_ID())}" style="margin-bottom:10px"><div class="seg"><button class="ghost" data-act="sysave">Сохранить код</button><button class="ghost" data-act="sync">Синхронизировать сейчас</button></div>
   <h2>Резервная копия</h2><p class="mu">Перенос данных между устройствами файлом.</p><div class="seg"><button class="ghost" data-act="exp">Скачать копию</button><label class="ghost" style="cursor:pointer">Загрузить копию<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
-  <h2>Синхронизация</h2><p class="mu" id="sy">${SYT[SYNC]}</p><button class="ghost" data-act="sync">Синхронизировать сейчас</button>
   <h2>Тема</h2><div class="seg">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([k,t])=>`<button class="ghost ${c.th===k?'on':''}" data-act="th" data-id="${k}">${t}</button>`).join('')}</div>
   <h2>Акцентный цвет</h2><div class="sw">${P.map(([n,v])=>`<button class="swb ${c.ac===v?'on':''}" title="${n}" data-act="ac" data-id="${v||'def'}" style="background:${v||'#ff3d8b'}"></button>`).join('')}<label class="swb cust" title="Свой цвет"><input type="color" id="cc" value="${c.ac||'#ff3d8b'}"></label></div>
-  <h2>Интервалы повторений</h2><p class="mu">Через сколько слово вернётся после каждого «знаю». После последнего шага интервал не растёт. Новые значения влияют только на следующие свайпы.</p>
+  <h2>Интервалы повторений</h2><p class="mu">Через сколько слово вернётся после каждого «знаю».</p>
   ${c.iv.map((h,i)=>{const d=h>=24&&h%24===0;return `<div class="ivr"><span>${i+1}-е повторение</span><input type="number" min="0.1" step="any" class="ivn" value="${d?h/24:h}"><select class="ivu"><option value="1" ${d?'':'selected'}>ч</option><option value="24" ${d?'selected':''}>дн</option></select></div>`}).join('')}
   <div class="bar2"><button class="btn" data-act="ivs">Сохранить</button><button class="ghost" data-act="ivr">Сбросить</button></div>`;
   $('#cc').oninput=e=>{c.ac=e.target.value;applyCfg();save()};
   $('#vs').onchange=e=>{c.voice=e.target.value;save()};
-  $('#ak').oninput=e=>{const v=e.target.value.trim();try{localStorage.setItem('lexi_key',v)}catch(_){}SM=null;const t=$('#aks');if(t)t.textContent=v?'Ключ сохранён на этом устройстве':'Ключ не задан'};
 }
 /* ---------- Книги ---------- */
 S.books=S.books||[];
@@ -501,7 +502,7 @@ function paginate(t){
 function addBook(title,text){
   text=String(text||'').trim();if(text.length<50){toast('Текст слишком короткий');return}
   const pages=paginate(text),id=uid();
-  try{localStorage.setItem('lexi_bk_'+id,JSON.stringify(pages))}catch(e){toast('Книга слишком большая для хранилища браузера (лимит около 5 МБ)');return}
+  try{localStorage.setItem('lexi_bk_'+id,JSON.stringify(pages))}catch(e){toast('Книга слишком большая для хранилища браузера');return}
   S.books.unshift({id,title:(title||'Без названия').slice(0,80),n:pages.length,p:0});save();render();toast('Книга добавлена');
 }
 const pct=b=>Math.round((b.p+1)/b.n*100);
@@ -527,8 +528,8 @@ async function wordPop(span){
   let p=$('#pop');if(!p){p=document.createElement('div');p.id='pop';document.body.appendChild(p)}
   p.style.display='block';p.innerHTML=`<div class="ph"><b>${esc(w)}</b><button class="x" data-act="say" data-t="${esc(w)}">${SPK}</button></div><div class="pt">Перевожу…</div>`;placePop(p,r);
   try{
-    const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
-    const j=await s.json(`Контекст: «${ctx}». Слово из контекста: «${w}». Верни ТОЛЬКО JSON {"base":"начальная форма слова","ph":"транскрипция","ctx":"перевод слова именно в этом контексте","tr":"полный перевод начальной формы: все основные значения, каждая часть речи с новой строки","ex":"короткое предложение из контекста — перевод на русский"}`,{modelTier:'quick'});
+    const s=await sm();if(!s)throw new Error('ИИ недоступен');
+    const j=await s.json(`Контекст: «${ctx}». Слово: «${w}». Верни ТОЛЬКО JSON {"base":"начальная форма","ph":"транскрипция","ctx":"перевод в этом контексте","tr":"1–3 основных значения начальной формы через запятую, без лишних синонимов","ex":"короткий пример — перевод"}`,{modelTier:'quick',maxTokens:500});
     if(my!==POPT)return;
     POP={base:String(j.base||w),ph:String(j.ph||''),tr:String(j.tr||j.ctx||''),ex:String(j.ex||'')};
     const diff=POP.base.toLowerCase()!==w.toLowerCase();
@@ -550,41 +551,53 @@ document.addEventListener('change',async e=>{
   if(e.target.id==='pn'){const b=S.books.find(x=>x.id===V.id);if(b){b.p=Math.max(0,Math.min(b.n-1,(parseInt(e.target.value)||1)-1));save();closePop();render();window.scrollTo(0,0)}}
 });
 document.addEventListener('keydown',e=>{if(V.n==='read'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='ArrowRight')bkPage(1);else if(e.key==='ArrowLeft')bkPage(-1)}});
-/* ---------- Синхронизация ---------- */
-let DB=null,UID=null,SYNC='off',sy=0;const sent={};
-const SYT={off:'Не подключена. Откройте сайт, войдя в аккаунт claude.ai.',load:'Синхронизирую…',on:'Включена: данные хранятся в вашем аккаунте.',err:'Ошибка синхронизации, попробуйте позже.'};
-const rcol=()=>DB.collection('data/users/'+UID);
+/* ---------- Синхронизация (Cloudflare KV) ---------- */
+const SYNC_ID=()=>{try{return localStorage.getItem('lexi_sync_id')||'matvei0604_lexi_2026'}catch(e){return 'matvei0604_lexi_2026'}};
+let SYNC='off',sy=0,syncing=false;
+const SYT={off:'Не подключена. Проверьте KV LEXI_KV в Worker.',load:'Синхронизирую…',on:'Включена: данные синхронизируются.',err:'Ошибка синхронизации (проверьте KV в Worker)'};
 function updSync(){const e=$('#sy');if(e)e.textContent=SYT[SYNC]}
-function syncSoon(){if(!DB||SYNC==='load')return;clearTimeout(sy);sy=setTimeout(async()=>{try{await push();SYNC='on'}catch(e){SYNC='err'}updSync()},2000)}
-async function push(){
-  const col=rcol();
-  await Promise.all(S.mods.map(async m=>{const j=JSON.stringify(m);if(sent[m.id]===j)return;await col.doc('m_'+m.id).set(JSON.parse(j));sent[m.id]=j}));
-  await col.doc('cfg').set({ts:S.ts||Date.now(),order:S.mods.map(m=>m.id),cfg:S.cfg,last:S.last||null,rdMod:S.rdMod||null});
-  const q=await col.get();
-  await Promise.all(q.docs.filter(x=>x.id.startsWith('m_')&&!S.mods.some(m=>'m_'+m.id===x.id)).map(x=>col.doc(x.id).delete()));
-}
-async function syncNow(){
-  if(!DB)return;SYNC='load';updSync();
+function collectBooksData(){const out={};let size=0;for(const b of S.books||[]){try{const raw=localStorage.getItem('lexi_bk_'+b.id);if(raw){size+=raw.length;if(size<1500000)out[b.id]=JSON.parse(raw)}}catch(e){}}return out}
+function applyBooksData(map){if(!map)return;for(const [id,pages] of Object.entries(map)){try{localStorage.setItem('lexi_bk_'+id,JSON.stringify(pages))}catch(e){}}}
+async function pushSync(){
+  if(syncing)return;syncing=true;
   try{
-    const q=await rcol().get(),cd=q.docs.find(x=>x.id==='cfg'),rd=cd&&cd.data();
-    if(q.metadata&&q.metadata.fromCache&&!rd)throw new Error('cache');
-    if(rd&&rd.ts>(S.ts||0)){
-      const mm={};q.docs.forEach(x=>{if(x.id.startsWith('m_'))mm[x.id.slice(2)]=x.data()});
-      const own=S.ts?[]:S.mods.filter(m=>!mm[m.id]);
-      S.mods=(rd.order||[]).filter(id=>mm[id]).map(id=>Object.assign({},mm[id],{id})).concat(own);
-      S.mods.forEach(m=>{sent[m.id]=JSON.stringify(m)});
-      S.cfg=Object.assign({},S.cfg,rd.cfg);S.last=rd.last||null;S.rdMod=rd.rdMod||null;S.ts=own.length?Date.now():rd.ts;
-      try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}
-      applyCfg();if(own.length)await push();
-      if(!['study','ex','tx','read'].includes(V.n))render();
-    }else if(!rd||rd.ts<(S.ts||0))await push();
+    const payload={ts:S.ts||Date.now(),S,books:collectBooksData()};
+    const r=await fetch(PROXY_URL+'/sync?key='+encodeURIComponent(SYNC_ID()),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});
+    if(!r.ok)throw new Error('sync '+r.status);
     SYNC='on';
   }catch(e){SYNC='err'}
-  updSync();
+  syncing=false;updSync();
 }
-(async()=>{try{if(!window.claude)return;const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;UID=await u.id();if(!UID)return;DB=d;await syncNow()}catch(e){}})();
+async function syncNow(silent){
+  if(syncing)return;
+  if(!silent){SYNC='load';updSync()}
+  syncing=true;
+  try{
+    const r=await fetch(PROXY_URL+'/sync?key='+encodeURIComponent(SYNC_ID()));
+    if(!r.ok)throw new Error('sync '+r.status);
+    const raw=await r.text();
+    if(!raw||raw==='{}'){syncing=false;if(S.ts)await pushSync();return}
+    const remote=JSON.parse(raw);
+    if(remote&&remote.S&&(remote.ts||0)>(S.ts||0)){
+      S.mods=Array.isArray(remote.S.mods)?remote.S.mods:S.mods;
+      S.cfg=Object.assign({},S.cfg,remote.S.cfg||{});
+      S.books=Array.isArray(remote.S.books)?remote.S.books:S.books;
+      S.last=remote.S.last||null;S.rdMod=remote.S.rdMod||null;S.sess=remote.S.sess||{};
+      S.ts=remote.ts||Date.now();
+      applyBooksData(remote.books);
+      try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}
+      applyCfg();
+      if(!['study','ex','tx','read'].includes(V.n))render();
+    }else if((S.ts||0)>(remote.ts||0)){
+      syncing=false;await pushSync();return;
+    }
+    SYNC='on';
+  }catch(e){SYNC='err'}
+  syncing=false;updSync();
+}
+function syncSoon(){if(SYNC==='load'||syncing)return;clearTimeout(sy);sy=setTimeout(()=>{pushSync()},2500)}
 document.addEventListener('input',e=>{if(e.target.id==='ci'){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB&&SYNC!=='load')syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(true)});
 /* ---------- Повторение как модуль и сохранение сессии ---------- */
 function revMod(){
   S.rv=S.rv||{used:[],titles:[]};
@@ -654,8 +667,8 @@ async function nextLW(){
   if(!LW.items.length){
     LW.load=true;if(V.n==='home')render();
     try{
-      const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
-      const r=await s.json(`Выбери 20 разных единиц лексики уровня ${lv} по ориентиру Oxford 3000/5000 и Cambridge English Vocabulary Profile: смешай отдельные слова, фразовые глаголы, устойчивые фразы, коллокации и идиомы. Не повторяй: ${LW.seen.slice(-40).join(', ')||'ничего'}. Верни ТОЛЬКО JSON-массив [{"t":"единица","k":"слово|фразовый глагол|фраза|коллокация|идиома","tr":"перевод на русском","ex":"пример на английском — перевод"}]`,{modelTier:'quick',cache:false});
+      const s=await sm();if(!s)throw new Error('ИИ недоступен');
+      const r=await s.json(`Выбери 15 единиц лексики уровня ${lv}: слова, фразовые глаголы, коллокации, идиомы. Не повторяй: ${LW.seen.slice(-30).join(', ')||'ничего'}. Для каждой: 1–3 основных перевода. Верни ТОЛЬКО JSON-массив [{"t":"единица","k":"слово|фразовый глагол|фраза|коллокация|идиома","tr":"1–3 основных перевода через запятую","ex":"пример — перевод"}]`,{modelTier:'quick',maxTokens:1200,cache:false});
       LW.items=(Array.isArray(r)?r:r&&r.items||[]).filter(x=>x&&x.t&&x.tr);
     }catch(e){LW.load=false;toast(errMsg(e));if(V.n==='home')render();return}
     LW.load=false;
@@ -670,16 +683,69 @@ function addLW(){
   if(m.words.some(w=>w.en.toLowerCase()===c.t.toLowerCase())){toast('Уже есть в «'+m.name+'»');return}
   m.words.unshift({id:uid(),en:c.t,tr:c.tr,ph:'',ex:c.ex||'',st:0,due:null});S.rdMod=m.id;save();toast('Добавлено в «'+m.name+'»');
 }
-/* ---------- ИИ вне claude.ai (свой ключ API), резервная копия ---------- */
-const MODELS={quick:'deepseek-v4-flash',default:'deepseek-v4-flash'};
+/* ---------- ИИ через Cloudflare Worker ---------- */
+const PROXY_URL='https://deepseekpoxy.matveipavlovich0604.workers.dev';
+const MODELS={quick:'deepseek-chat',default:'deepseek-chat'};
 const getKey=()=>{try{return localStorage.getItem('lexi_key')||''}catch(e){return ''}};
 function apiSample(){
-  const PROXY_URL='https://deepseekpoxy.matveipavlovich0604.workers.dev';
-  const call=async body=>{
+  async function callJson(body){
     const r=await fetch(PROXY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
-    const j=await r.json();if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||('Ошибка '+r.status));return j;
-  };
-  const txt=j=>(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+    const raw=await r.text();
+    if(!raw.trim())throw new Error('Пустой ответ сервера ('+r.status+')');
+    let j;try{j=JSON.parse(raw)}catch(e){throw new Error('Некорректный JSON от сервера: '+raw.slice(0,120))}
+    if(!r.ok)throw new Error((j.error&&(j.error.message||j.error))||('Ошибка '+r.status));
+    return j;
+  }
+  async function callStream(body,onText){
+    const r=await fetch(PROXY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){
+      const raw=await r.text();let msg='Ошибка '+r.status;
+      try{const j=JSON.parse(raw);msg=(j.error&&(j.error.message||j.error))||j.message||msg}catch(_){if(raw)msg+=': '+raw.slice(0,120)}
+      throw new Error(msg);
+    }
+    if(!r.body){
+      const raw=await r.text();
+      if(!raw.trim())throw new Error('Пустой ответ сервера');
+      const j=JSON.parse(raw);
+      const m=j.choices&&j.choices[0]&&j.choices[0].message;
+      const text=(m&&m.content)||'';
+      if(onText&&text)onText({text});
+      return {text,toolCalls:m&&m.tool_calls||[]};
+    }
+    const reader=r.body.getReader(),dec=new TextDecoder();
+    let buf='',content='',toolCalls=[];
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n');buf=lines.pop();
+      for(let line of lines){
+        line=line.trim();
+        if(!line.startsWith('data:'))continue;
+        const data=line.slice(5).trim();
+        if(data==='[DONE]')continue;
+        try{
+          const j=JSON.parse(data);
+          if(j.error)throw new Error(j.error.message||JSON.stringify(j.error));
+          const ch=j.choices&&j.choices[0];
+          if(ch){
+            const d=ch.delta||ch.message||{};
+            if(d.content){content+=d.content;if(onText)onText({text:content})}
+            if(d.tool_calls){
+              for(const tc of d.tool_calls){
+                const idx=tc.index!=null?tc.index:toolCalls.length;
+                if(!toolCalls[idx])toolCalls[idx]={id:tc.id||'',type:'function',function:{name:'',arguments:''}};
+                if(tc.id)toolCalls[idx].id=tc.id;
+                if(tc.function&&tc.function.name)toolCalls[idx].function.name+=tc.function.name;
+                if(tc.function&&tc.function.arguments)toolCalls[idx].function.arguments+=tc.function.arguments;
+              }
+            }
+          }
+        }catch(e){if(!(e instanceof SyntaxError))throw e}
+      }
+    }
+    return {text:content,toolCalls:toolCalls.filter(Boolean)};
+  }
   const s=async(input,o={})=>{
     const msgs=(typeof input==='string'?[{role:'user',content:input}]:input).map(m=>({role:m.role,content:m.content}));
     if(o.images&&o.images.length){
@@ -690,30 +756,40 @@ function apiSample(){
     }
     const tools=(o.tools||[]).map(t=>({type:'function',function:{name:t.name,description:t.description,parameters:t.inputSchema||{type:'object',properties:{}}}}));
     let text='';
-    for(let i=0;i<10;i++){
-      const body={model:MODELS[o.modelTier]||MODELS.default,max_tokens:800,reasoning_effort:'low',messages:msgs};
+    for(let i=0;i<6;i++){
+      const body={model:MODELS[o.modelTier]||MODELS.default,max_tokens:o.maxTokens||600,stream:true,messages:msgs};
       if(tools.length)body.tools=tools;
-      const j=await call(body);
-      const m=j.choices&&j.choices[0]&&j.choices[0].message;
-      text=(m&&m.content)||'';
-      if(!m||!m.tool_calls||!m.tool_calls.length)break;
-      msgs.push(m);
+      const res=await callStream(body,o.onText);
+      text=res.text||text;
+      if(!res.toolCalls.length)break;
+      msgs.push({role:'assistant',content:res.text||null,tool_calls:res.toolCalls});
       const results=[];
-      for(const tc of m.tool_calls){
+      for(const tc of res.toolCalls){
         const t=o.tools.find(x=>x.name===tc.function.name);
         let out,err=false;
         try{out=await t.execute(JSON.parse(tc.function.arguments||'{}'))}catch(e){out=String(e.message||e);err=true}
         results.push({role:'tool',tool_call_id:tc.id,content:typeof out==='string'?out:JSON.stringify(out)});
       }
       msgs.push(...results);
+      text='';
     }
-    if(o.onText)o.onText({text});
     return {text};
   };
   s.json=async(p,o={})=>{
-    const j=await call({model:MODELS[o.modelTier]||MODELS.default,max_tokens:800,reasoning_effort:'low',messages:[{role:'user',content:p+'\n\nОтветь только валидным JSON без пояснений и без markdown.'}]});
-    const t=txt(j).replace(/```json|```/g,'').trim(),m=t.match(/[\[{][\s\S]*[\]}]/);
-    return JSON.parse(m?m[0]:t);
+    const run=async(mt)=>{
+      const j=await callJson({model:MODELS[o.modelTier]||MODELS.default,max_tokens:mt,messages:[{role:'user',content:p+'\n\nОтветь только валидным JSON без пояснений и без markdown.'}]});
+      const raw=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+      const t=raw.replace(/```json|```/g,'').trim();
+      const m=t.match(/[\[{][\s\S]*[\]}]/);
+      if(!t)throw new Error('Пустой ответ ИИ');
+      return JSON.parse(m?m[0]:t);
+    };
+    try{return await run(o.maxTokens||1800)}
+    catch(e){
+      if(e instanceof SyntaxError||/JSON|Unexpected end/i.test(String(e&&e.message||e)))
+        return await run(Math.min(3500,(o.maxTokens||1800)*2));
+      throw e;
+    }
   };
   s.limits=async()=>({images:true});
   return s;
@@ -749,23 +825,23 @@ const findMod=k=>{k=String(k==null?'':k).trim().toLowerCase();if(!k)return null;
   return S.mods.find(m=>m.id===k)||S.mods.find(m=>m.name.toLowerCase()===k)||(n&&S.mods.find(m=>(m.name.match(/\d+/)||[])[0]===n[0]))||(n&&S.mods[+n[0]-1])||S.mods.find(m=>m.name.toLowerCase().includes(k))||null};
 const needMod=k=>{const m=findMod(k);if(!m)throw new Error('Модуль не найден: '+k+'. Сначала вызови list_modules или create_module.');return m};
 const mk=p=>({type:'object',properties:p,required:Object.keys(p)});
-const WSCH={type:'array',items:{type:'object',properties:{en:{type:'string'},tr:{type:'string',description:'полный перевод по частям речи'},ph:{type:'string'},ex:{type:'string',description:'пример: английский — русский'}},required:['en','tr']}};
+const WSCH={type:'array',items:{type:'object',properties:{en:{type:'string'},tr:{type:'string',description:'1–3 основных перевода через запятую'},ph:{type:'string'},ex:{type:'string',description:'короткий пример: английский — русский'}},required:['en','tr']}};
 const TOOLS=[
- {name:'list_modules',description:'Список модулей (номер, id, название, число слов) и сколько слов сейчас в «Повторении».',execute:()=>({modules:S.mods.map((m,i)=>({n:i+1,id:m.id,name:m.name,words:m.words.length})),due_in_review:dueList().length})},
+ {name:'list_modules',description:'Список модулей и число слов в повторении.',execute:()=>({modules:S.mods.map((m,i)=>({n:i+1,id:m.id,name:m.name,words:m.words.length})),due_in_review:dueList().length})},
  {name:'get_words',description:'Слова модуля.',inputSchema:mk({module:{type:'string'}}),execute:({module})=>needMod(module).words.map(w=>({en:w.en,tr:w.tr,ex:w.ex,status:status(w)}))},
- {name:'create_module',description:'Создать новый модуль.',inputSchema:mk({name:{type:'string'}}),execute:({name})=>{const m={id:uid(),name:String(name).trim().slice(0,60)||'Новый модуль',words:[]};S.mods.push(m);save();return {id:m.id,name:m.name,n:S.mods.length}}},
+ {name:'create_module',description:'Создать модуль.',inputSchema:mk({name:{type:'string'}}),execute:({name})=>{const m={id:uid(),name:String(name).trim().slice(0,60)||'Новый модуль',words:[]};S.mods.push(m);save();return {id:m.id,name:m.name,n:S.mods.length}}},
  {name:'rename_module',description:'Переименовать модуль.',inputSchema:mk({module:{type:'string'},name:{type:'string'}}),execute:({module,name})=>{const m=needMod(module);m.name=String(name).trim().slice(0,60)||m.name;save();return 'ok'}},
- {name:'delete_module',description:'Удалить модуль со всеми словами. Только если пользователь явно попросил.',inputSchema:mk({module:{type:'string'}}),execute:({module})=>{const m=needMod(module);S.mods=S.mods.filter(x=>x!==m);if(S.last===m.id)S.last=null;save();return 'удалён: '+m.name}},
- {name:'add_words',description:'Добавить слова в модуль (дубликаты пропускаются). Сам заполни tr, ph и ex.',inputSchema:mk({module:{type:'string'},words:WSCH}),execute:({module,words})=>{const m=needMod(module);let a=0,sk=[];
+ {name:'delete_module',description:'Удалить модуль.',inputSchema:mk({module:{type:'string'}}),execute:({module})=>{const m=needMod(module);S.mods=S.mods.filter(x=>x!==m);if(S.last===m.id)S.last=null;save();return 'удалён: '+m.name}},
+ {name:'add_words',description:'Добавить слова в модуль. Укажи en, tr (1–3 основных перевода), ph и короткий ex.',inputSchema:mk({module:{type:'string'},words:WSCH}),execute:({module,words})=>{const m=needMod(module);let a=0,sk=[];
    (words||[]).forEach(x=>{const en=String(x.en||'').trim();if(!en)return;if(m.words.some(w=>w.en.toLowerCase()===en.toLowerCase())){sk.push(en);return}
    m.words.unshift({id:uid(),en,tr:String(x.tr||''),ph:String(x.ph||''),ex:String(x.ex||''),st:0,due:null});a++});save();return {added:a,skipped_duplicates:sk,module:m.name}}},
- {name:'delete_words',description:'Удалить слова (по английским написаниям) из модуля.',inputSchema:mk({module:{type:'string'},words:{type:'array',items:{type:'string'}}}),execute:({module,words})=>{const m=needMod(module),l=(words||[]).map(x=>String(x).toLowerCase()),n=m.words.length;m.words=m.words.filter(w=>!l.includes(w.en.toLowerCase()));save();return {deleted:n-m.words.length}}},
- {name:'update_word',description:'Изменить перевод, транскрипцию или пример слова.',inputSchema:{type:'object',properties:{module:{type:'string'},en:{type:'string'},tr:{type:'string'},ph:{type:'string'},ex:{type:'string'}},required:['module','en']},execute:i=>{const m=needMod(i.module),w=m.words.find(x=>x.en.toLowerCase()===String(i.en).toLowerCase());if(!w)throw new Error('Слово не найдено');['tr','ph','ex'].forEach(k=>{if(i[k]!=null)w[k]=String(i[k])});save();return 'ok'}}
+ {name:'delete_words',description:'Удалить слова из модуля.',inputSchema:mk({module:{type:'string'},words:{type:'array',items:{type:'string'}}}),execute:({module,words})=>{const m=needMod(module),l=(words||[]).map(x=>String(x).toLowerCase()),n=m.words.length;m.words=m.words.filter(w=>!l.includes(w.en.toLowerCase()));save();return {deleted:n-m.words.length}}},
+ {name:'update_word',description:'Изменить перевод, транскрипцию или пример.',inputSchema:{type:'object',properties:{module:{type:'string'},en:{type:'string'},tr:{type:'string'},ph:{type:'string'},ex:{type:'string'}},required:['module','en']},execute:i=>{const m=needMod(i.module),w=m.words.find(x=>x.en.toLowerCase()===String(i.en).toLowerCase());if(!w)throw new Error('Слово не найдено');['tr','ph','ex'].forEach(k=>{if(i[k]!=null)w[k]=String(i[k])});save();return 'ok'}}
 ];
-const SYS=()=>'Ты ассистент внутри приложения для изучения английского. Через инструменты у тебя полный доступ к модулям и словам. Все действия делай только инструментами и не утверждай, что сделал что-то, если инструмент не вызывался. Перед добавлением слов вызови list_modules. «Модуль 3» значит модуль с таким названием или номером. Для каждого слова заполняй en, tr (полный перевод по частям речи), ph (транскрипция) и ex (короткий пример: английский — русский). Если на фото много слов, добавь все. Системный модуль «Повторение» создаётся автоматически и не изменяется. Отвечай по-русски и коротко.';
+const SYS=()=>'Ты ассистент приложения для изучения английского. Действия выполняй инструментами. Перед добавлением слов вызови list_modules. Для каждого слова: en, tr (1–3 основных перевода через запятую, без лишних синонимов), ph (транскрипция), ex (короткий пример). Отвечай по-русски коротко.';
 function bubble(r,t){const d=document.createElement('div');d.className='m '+r;d.textContent=t;const c=$('#msgs');if(c){c.appendChild(d);window.scrollTo(0,document.body.scrollHeight)}return d}
 function rChat(m){
-  m.innerHTML=`<h1>ИИ-чат</h1><p class="mu">Попросите добавить слова, создать модуль, исправить перевод. Можно прикрепить фото со словами.</p><button class="ghost" data-act="smart">${S.cfg.smart?'Умный режим: вкл. (дороже)':'Быстрый режим (дешёвый)'}</button><div id="msgs"></div><div id="prev"></div>
+  m.innerHTML=`<h1>ИИ-чат</h1><p class="mu">Попросите добавить слова, создать модуль, исправить перевод. Можно прикрепить фото со словами.</p><button class="ghost" data-act="smart">${S.cfg.smart?'Умный режим: вкл.':'Быстрый режим'}</button><div id="msgs"></div><div id="prev"></div>
   <div class="cin"><label class="ghost" title="Прикрепить фото">Фото<input type="file" id="fi" accept="image/*" multiple hidden></label><textarea id="ci" rows="1" placeholder="Сообщение…"></textarea><button class="btn" id="cs" data-act="send">➤</button></div>`;
   CH.forEach(x=>bubble(x.r,x.t));prev();
   $('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
@@ -774,18 +850,20 @@ function prev(){const p=$('#prev');if(p)p.innerHTML=imgs.map((f,i)=>`<span class
 document.addEventListener('change',e=>{if(e.target.id==='fi'){imgs=imgs.concat([...e.target.files]).slice(0,6);e.target.value='';prev()}});
 async function send(){
   const ta=$('#ci');if(!ta||cbusy)return;const t=ta.value.trim();if(!t&&!imgs.length)return;
-  const s=await sm();if(!s){bubble('assistant','ИИ недоступен. Если сайт открыт не в claude.ai, добавьте ключ API в Настройках.');return}
+  const s=await sm();if(!s){bubble('assistant','ИИ недоступен.');return}
   const files=imgs.slice();imgs=[];ta.value='';ta.style.height='auto';prev();
   const txt=t||'Добавь слова с фото.';
   CH.push({r:'user',t:txt});bubble('user',(files.length?'Фото ×'+files.length+' ':'')+txt);
   const out=bubble('assistant','…');cbusy=true;
-  let msgs=CH.slice(-14).map(x=>({role:x.r,content:x.t}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
-  msgs[msgs.length-1].content=SYS()+'\n\nСообщение пользователя: '+txt;
-  let reply;
+  let msgs=CH.slice(-8).map(x=>({role:x.r,content:x.t}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  msgs[msgs.length-1].content=SYS()+'\n\nСообщение: '+txt;
+  const needTools=files.length>0||/(модул|слов|добав|созда|удал|исправ|переимен|список|фото|перевед|замен|покаж|сколько|очист|заполн|пример|транскрипц|коллокац|фраз|значен)/i.test(txt);
+  let reply='';
   try{
-    const o={tools:TOOLS,cache:false,modelTier:S.cfg.smart?'default':'quick',onText:({text})=>{if(text)out.textContent=text}};
-    if(files.length){let lim={};try{lim=await s.limits()}catch(_){}if(lim&&lim.images)o.images=files;else bubble('assistant','Фото в этом окне не поддерживаются, отправляю только текст.')}
-    const r=await s(msgs,o);reply=r.text||'Готово.';
+    const o={cache:false,modelTier:'quick',maxTokens:600,stream:true,onText:({text})=>{if(text){out.textContent=text;window.scrollTo(0,document.body.scrollHeight)}}};
+    if(needTools)o.tools=TOOLS;
+    if(files.length){let lim={};try{lim=await s.limits()}catch(_){}if(lim&&lim.images)o.images=files;else bubble('assistant','Фото не поддерживаются, отправляю текст.')}
+    const r=await s(msgs,o);reply=r.text||out.textContent||'Готово.';
   }catch(e){reply='Ошибка: '+errMsg(e)}
   out.textContent=reply;CH.push({r:'assistant',t:reply});cbusy=false;window.scrollTo(0,document.body.scrollHeight);
 }
@@ -820,6 +898,7 @@ document.addEventListener('click',e=>{
     case 'addw':addLW();break;
     case 'lvl':S.cfg.lvl=id;save();LW={lvl:id,items:[],cur:null,seen:[]};lwSave();render();break;
     case 'sync':syncNow();break;
+    case 'sysave':try{localStorage.setItem('lexi_sync_id',($('#syid').value||'').trim()||'matvei0604_lexi_2026')}catch(_){}SYNC='off';toast('Код синхронизации сохранён');render();break;
     case 'books':go('books');break;
     case 'read':go('read',id);break;
     case 'bpaste':addBook($('#bt').value.trim(),$('#bx').value);break;
@@ -850,6 +929,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();addWord()}if(e.target.id==='ef'){e.preventDefault();exCheck()}});
 render();
+if(!window.claude)setTimeout(()=>syncNow(true),400);
 </script>
 </body>
 </html>
