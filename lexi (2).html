@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Lexi — изучение английского</title>
+<meta name="claude:search" content="Lexi — личное приложение для изучения английских слов. Модули со словами, ИИ-перевод с полным списком значений, карточки со свайпом и интервальным повторением в стиле Anki без оценок, ИИ-чат, который умеет добавлять слова из фото. Выглядит как смелый необрутализм: кремовый фон, чёрные контуры, яркие акценты, крупный шрифт с засечками.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Alfa+Slab+One&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--tx:#0e2e2a;--mu:#35544e;--gl:rgba(255,255,255,.42);--gl2:rgba(255,255,255,.72);--bd:rgba(255,255,255,.7);--ac:#0f3d38;--acx:#fff;--or:#f5873b;--ok:#2f9e6e;--no:#d9485f;--bgA:#c9dad4;--bgB:#8fb0a8;--bgC:#648a82;--sh:0 12px 32px rgba(14,46,42,.16);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#e9f4f1;--mu:#9fbab4;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.14);--bd:rgba(255,255,255,.16);--ac:#d6efe8;--acx:#0e2e2a;--bgA:#12201e;--bgB:#193230;--bgC:#234640;--sh:0 12px 32px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--tx:#e9f4f1;--mu:#9fbab4;--gl:rgba(255,255,255,.08);--gl2:rgba(255,255,255,.14);--bd:rgba(255,255,255,.16);--ac:#d6efe8;--acx:#0e2e2a;--bgA:#12201e;--bgB:#193230;--bgC:#234640;--sh:0 12px 32px rgba(0,0,0,.35);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:var(--bgB)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);background:linear-gradient(165deg,var(--bgA),var(--bgB) 55%,var(--bgC)) fixed;font:15px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:720px;margin:auto;padding:0 18px 130px}
+header{padding:24px 0 8px}
+.logo{display:inline-block;font-weight:800;font-size:26px;letter-spacing:-.04em}
+.logo:after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-left:3px}
+nav{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:flex;gap:6px;padding:6px;border-radius:999px;background:var(--gl2);border:1px solid var(--bd);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:var(--sh)}
+nav button{border:0;background:none;color:var(--tx);font:inherit;font-weight:700;padding:12px 26px;border-radius:999px;cursor:pointer}
+nav .on{background:var(--ac);color:var(--acx)}
+h1{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.03em;margin:22px 0 6px}
+h2{font-size:17px;font-weight:700;margin:30px 0 14px}
+.mu{color:var(--mu)}small{color:var(--mu);display:block;font-size:13px}.c{text-align:center}
+.card,.w,#af,.txt,.m,.face,.empty,.opt,.tk,.bout,.fb,.gc,.ghost,.chip{background:var(--gl);border:1px solid var(--bd);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.card,.w,#af,.txt,.m,.face,.empty,.opt{box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.35)}
+.card{border-radius:26px;padding:18px;cursor:pointer;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}.card:active{transform:scale(.98)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.grid .card{min-height:108px;display:flex;flex-direction:column;justify-content:space-between;font-weight:700;font-size:17px;line-height:1.25}
+.grid .add{border-style:dashed;align-items:center;justify-content:center;box-shadow:none;color:var(--mu)}
+.rv{display:flex;align-items:center;justify-content:space-between;margin:20px 0;background:var(--ac);color:var(--acx);padding:22px 24px;-webkit-backdrop-filter:none;backdrop-filter:none;border:0}
+.rv small{color:inherit;opacity:.7}
+.badge{background:var(--or);color:#fff;border-radius:50%;min-width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 6px 16px rgba(245,135,59,.45)}
+input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--gl2);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;outline:none}
+input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(245,135,59,.4)}
+input::placeholder,textarea::placeholder{color:var(--mu)}
+.title{font-size:30px;font-weight:800;letter-spacing:-.03em;background:none;border-color:transparent;padding:4px 10px;margin:14px 0 0 -10px}
+.title:hover{border-color:var(--bd)}
+.btn,.ghost,.rb{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 26px;cursor:pointer;background:var(--ac);color:var(--acx);box-shadow:0 8px 20px rgba(14,46,42,.22);transition:transform .12s;margin:0}
+.btn:active,.ghost:active,.rb:active,.opt:active,.tk:active,.spk:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.alt,.ghost{background:var(--gl2);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.ghost{padding:10px 20px;display:inline-block}
+.danger{color:var(--no)}
+.row{display:flex;gap:12px;margin-bottom:12px}.row input{flex:1}
+#af{border-radius:26px;padding:16px;margin:20px 0}#af>input{margin:0}
+.bar2{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}
+.bar2>div{display:flex;flex-wrap:wrap;gap:12px}
+.empty .btn,.empty .ghost{margin:6px}
+.w{display:flex;justify-content:space-between;gap:14px;border-radius:20px;padding:14px 18px;margin-bottom:14px}
+.w b{font-size:18px;font-weight:800}.trs{white-space:pre-line}.exs{color:var(--mu);font-size:13px;margin-top:2px}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.chip{font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px;white-space:nowrap;box-shadow:none}
+.chip.hot{background:var(--or);color:#fff;border-color:var(--or)}
+.x{border:0;background:none;color:var(--mu);cursor:pointer;font-size:16px;padding:2px 6px}.x:hover{color:var(--no)}
+.top{display:flex;align-items:center;gap:14px;margin:10px 0}
+.bar{flex:1;height:10px;background:var(--gl);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--or);border-radius:999px;transition:width .3s}
+.stage{position:relative;perspective:1200px;height:min(58vh,400px);margin:26px 0}
+#card{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.fc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}.fc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:32px;background:var(--gl2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:auto;transition:box-shadow .2s}
+.back{transform:rotateY(180deg);background:var(--ac);color:var(--acx)}
+.big{font-size:clamp(34px,9vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}
+.tr{font-size:21px;font-weight:600;white-space:pre-line}.ex{margin-top:16px;opacity:.75}
+.hint{margin-top:22px;letter-spacing:.1em;text-transform:uppercase;font-size:11px}
+.stage[data-d="r"] .face{box-shadow:0 0 0 4px var(--ok),var(--sh)}.stage[data-d="l"] .face{box-shadow:0 0 0 4px var(--no),var(--sh)}
+.acts{display:flex;gap:16px}.rb{flex:1;font-size:17px;padding:16px;color:#fff}.rb.no{background:var(--no)}.rb.ok{background:var(--ok)}
+.spk{margin-top:18px;width:60px;height:60px;border-radius:50%;border:0;background:var(--or);color:#fff;box-shadow:0 8px 20px rgba(245,135,59,.45);cursor:pointer}
+.spk.sm{width:auto;height:auto;border-radius:999px;font:700 13px "Plus Jakarta Sans",sans-serif;padding:8px 16px;background:var(--gl2);color:#0e2e2a;box-shadow:none}
+.spk svg{width:28px;height:28px}.spk.sm svg{width:18px;height:18px}
+#msgs{display:flex;flex-direction:column;gap:14px;margin:16px 0}
+.m{max-width:88%;padding:12px 16px;border-radius:22px;white-space:pre-wrap;word-break:break-word}
+.m.user{align-self:flex-end;background:var(--ac);color:var(--acx);border-color:transparent;border-bottom-right-radius:6px}.m.assistant{align-self:flex-start;border-bottom-left-radius:6px}
+.cin{position:sticky;bottom:90px;display:flex;gap:10px;align-items:flex-end;padding:10px 0}
+.cin textarea{resize:none;max-height:140px}
+#prev{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--ac);color:var(--acx);padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:9;max-width:92vw;font-weight:600}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border:0;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;margin-left:10px}
+.empty{text-align:center;color:var(--mu);padding:36px 18px;border-radius:26px;box-shadow:none}
+.qt{font-size:clamp(24px,6vw,32px);line-height:1.25;font-weight:800;letter-spacing:-.02em;margin:12px 0 22px;text-align:center}
+.opts{display:grid;gap:14px}
+.opt,.tk{font:inherit;font-weight:600;text-align:left;padding:16px 20px;border-radius:20px;color:var(--tx);cursor:pointer}
+.opt.g{background:var(--ok);color:#fff;border-color:transparent}.opt.r{background:var(--no);color:#fff;border-color:transparent}.opt:disabled{cursor:default}
+.row2{display:flex;flex-wrap:wrap;gap:12px}.tk{padding:11px 18px;text-align:center;border-radius:999px;box-shadow:none}
+.bout{min-height:68px;display:flex;flex-wrap:wrap;gap:12px;padding:14px;border-radius:22px;margin-bottom:20px;align-items:center;box-shadow:none}
+.fb{margin:20px 0 14px;padding:14px 18px;border-radius:18px;font-weight:700;box-shadow:none}.fb.g{background:var(--ok);color:#fff;border-color:transparent}.fb.r{background:var(--or);color:#fff;border-color:transparent}
+.gws{display:grid;gap:6px;margin:16px auto;max-width:520px}
+.gc{aspect-ratio:1;padding:0;font:800 clamp(14px,4.4vw,20px) "Plus Jakarta Sans",sans-serif;border-radius:12px;color:var(--tx);cursor:pointer;box-shadow:none}
+.gc.f{background:var(--ac);color:var(--acx)}.gc.s{background:var(--or);color:#fff;border-color:var(--or)}
+.txt{font-size:17px;line-height:2.5;border-radius:26px;padding:22px}
+.gi{display:inline-block;padding:2px 10px;border-radius:12px;font:inherit;font-weight:700;margin:0 3px;line-height:1.4}
+.gi.g{background:var(--ok);color:#fff;border-color:transparent;opacity:1;-webkit-text-fill-color:#fff}.gi.r{background:var(--no);color:#fff;border-color:transparent;opacity:1;-webkit-text-fill-color:#fff}
+.tl{color:var(--mu);font-size:.85em;margin-right:6px}.ans{color:var(--ok);margin-right:6px}
+@media(max-width:480px){h1{font-size:26px}.row{flex-direction:column}nav button{padding:12px 22px}}
+:root{--tx:#26261f;--mu:#6b6757;--gl:#f8f1e1;--gl2:#fffaf0;--bd:#cdbf9f;--ink:#26261f;--ac:#ff3d8b;--acx:#fff;--or:#4f8460;--ok:#4f8460;--no:#c4452f;--bgA:#efe6d3;--bgB:#efe6d3;--bgC:#efe6d3;--sh:0 3px 0 rgba(58,56,47,.14);--t1:#f8f1e1;--t2:#f3c4cb;--t3:#dcc9a3;--t4:#c8dcc6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--tx:#efe6d3;--mu:#a69f8a;--gl:#2a2721;--gl2:#322e26;--bd:rgba(239,230,211,.22);--ink:#efe6d3;--ac:#ff6aa3;--acx:#1f1d19;--bgA:#1f1d19;--bgB:#1f1d19;--bgC:#1f1d19;--sh:0 3px 0 rgba(0,0,0,.4);--t1:#2a2721;--t2:#5a3340;--t3:#4a3f2c;--t4:#34493a}}
+:root[data-theme="dark"]{--tx:#efe6d3;--mu:#a69f8a;--gl:#2a2721;--gl2:#322e26;--bd:rgba(239,230,211,.22);--ink:#efe6d3;--ac:#ff6aa3;--acx:#1f1d19;--bgA:#1f1d19;--bgB:#1f1d19;--bgC:#1f1d19;--sh:0 3px 0 rgba(0,0,0,.4);--t1:#2a2721;--t2:#5a3340;--t3:#4a3f2c;--t4:#34493a}
+html{background:var(--bgA)}
+body{background:var(--bgA) radial-gradient(var(--bd) 1px,transparent 1px) 0 0/18px 18px fixed;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
+.card,.w,#af,.txt,.m,.face,.empty,.opt,.tk,.bout,.fb,.gc,.ghost,.chip,nav{-webkit-backdrop-filter:none;backdrop-filter:none}
+h1,.logo,.big,.qt,.badge,.title,.stats b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:0}
+h1{font-size:30px;text-transform:uppercase}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:36px;color:var(--ac);text-shadow:3px 3px 0 var(--or);transform:rotate(-2deg)}.logo:after{display:none}
+#nz{font-size:12px;padding:8px 14px}#nz.on{background:var(--or);color:#fff;border-color:var(--or)}
+nav{left:0;right:0;bottom:0;transform:none;border-radius:22px 22px 0 0;border-width:1.5px 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));justify-content:center;gap:14px;background:var(--gl2);box-shadow:none}
+nav button{font:inherit;font-weight:700;border:1.5px solid transparent;padding:10px 30px}
+nav .on{background:var(--ac);color:var(--acx);border-color:var(--ink)}
+.note{font:600 24px Caveat,cursive;margin:0 0 6px;display:inline-block;transform:rotate(-2deg);border-bottom:3px solid var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 10px}
+.stats div{background:var(--gl);border:1.5px solid var(--ink);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.stats b{display:block;font-size:30px;color:var(--ac);line-height:1.1}.stats span{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
+.pbar{height:14px;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--gl);margin-bottom:6px}.pbar i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--ac) 0 8px,var(--or) 8px 16px)}
+.grid{gap:22px 16px}
+.grid .card{position:relative;margin-top:14px;border-radius:4px 18px 18px 18px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:var(--t1);font-weight:700;color:var(--tx)}
+.grid .card:before{content:"";position:absolute;top:-14px;left:-1.5px;width:46%;height:14px;background:inherit;border:1.5px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0}
+.grid .card:nth-child(4n+2){background:var(--t2)}.grid .card:nth-child(4n+3){background:var(--t3)}.grid .card:nth-child(4n+4){background:var(--t4)}
+.grid .add{background:transparent!important;border-style:dashed;box-shadow:none}.grid .add:before{display:none}
+.card,.w,#af,.txt,.face,.empty{border-color:var(--bd)}
+.rv{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.badge{width:auto;min-width:56px;padding:0 10px;border-radius:999px;font-size:22px;border:1.5px solid var(--ink)}
+.btn,.rb{border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.btn:active,.rb:active{transform:translate(3px,3px);box-shadow:none}
+.btn.alt,.ghost{border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);color:var(--tx)}
+.btn.alt{background:var(--gl2)}
+.big{text-shadow:3px 3px 0 var(--ac)}
+.back{background:var(--ac);color:var(--acx)}
+.stage[data-d="r"] .face{box-shadow:0 0 0 4px var(--ok)}.stage[data-d="l"] .face{box-shadow:0 0 0 4px var(--no)}
+.fb.r{background:var(--no)}
+.chip.hot{background:var(--ac);color:var(--acx);border-color:var(--ink)}
+.bar i{background:var(--ac)}.gc.s{background:var(--ac);color:var(--acx);border-color:var(--ink)}.gc.f{background:var(--or);color:#fff}
+.m.user{border-color:var(--ink)}
+input,textarea{border-color:var(--bd)}
+@media(max-width:480px){h1{font-size:26px}.logo{font-size:30px}}
+nav button{padding:10px 16px!important;font-size:13px}
+.seg{display:flex;flex-wrap:wrap;gap:12px}.seg .on{background:var(--ac);color:var(--acx)}
+.sw{display:flex;flex-wrap:wrap;gap:16px}
+.swb{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer;padding:0}
+.swb.on{outline:3px solid var(--tx);outline-offset:3px}
+.cust{background:conic-gradient(#e5484d,#e8b923,#3f9b6b,#3b6fd8,#8a5cf0,#e5484d);position:relative;overflow:hidden}
+.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}
+.ivr{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ivr span{flex:1}.ivr input{width:96px}
+.ivr select{font:inherit;color:var(--tx);background:var(--gl2);border:1.5px solid var(--bd);border-radius:14px;padding:12px}
+nav button{padding:10px 11px!important;font-size:12px}
+.page{font:19px/1.85 Georgia,"Times New Roman",serif;background:var(--gl2);border:1.5px solid var(--bd);border-radius:20px;padding:22px;margin:16px 0;box-shadow:var(--sh)}.page p{margin:0 0 1em;text-indent:1.5em}
+.wd{cursor:pointer;border-radius:4px}.wd:hover{background:var(--ac);color:var(--acx)}.wd.kn{border-bottom:2px solid var(--or)}
+#pop{position:absolute;z-index:20;display:none;background:var(--gl2);color:var(--tx);border:1.5px solid var(--ink);border-radius:18px;box-shadow:3px 3px 0 var(--ink);padding:14px;font:14px/1.5 "IBM Plex Mono",monospace}
+.ph{display:flex;align-items:center;gap:8px}.ph b{font-size:18px}.ph .x:last-child{margin-left:auto}
+.pc{margin:6px 0;font-weight:700;color:var(--ac)}.pt{white-space:pre-line;margin-bottom:12px}
+.prow{display:flex;gap:10px}.prow select{flex:1;min-width:0;font:inherit;color:var(--tx);background:var(--gl);border:1.5px solid var(--bd);border-radius:12px;padding:8px}
+details.paste{margin:14px 0}details summary{cursor:pointer;list-style:none;display:inline-block}
+.ghost:disabled{opacity:.4;cursor:not-allowed}
+.st.rd{background:color-mix(in srgb,var(--ac) 28%,transparent);border-radius:4px}
+.lw{background:var(--gl2);border:1.5px solid var(--ink);border-radius:20px;box-shadow:3px 3px 0 var(--ink);padding:18px;margin:18px 0}
+.lwh{display:flex;gap:8px;margin-bottom:10px}.lwt{font:400 24px "Alfa Slab One",Georgia,serif;margin-bottom:6px}
+#lm,#pm{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;font-size:13px;color:var(--tx);background-color:var(--gl2);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;border:1.5px solid var(--ink);border-radius:999px;padding:11px 32px 11px 16px;min-width:0;max-width:170px;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--ink)}
+.prow #pm{max-width:none}
+input,textarea,select{font-size:16px!important}
+.gi{font-size:17px!important}
+.cin{align-items:flex-end;gap:10px}
+.cin textarea{display:block;min-height:50px;line-height:1.4;padding:13px 18px;border-radius:25px;overflow-y:auto}
+.cin .ghost,.cin .btn{height:50px;min-width:50px;padding:0 18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Lexi</div><button class="ghost" id="nz" data-act="noise">Коричневый шум</button><nav><button data-act="home" data-nav="home">Слова</button><button data-act="books" data-nav="books">Книги</button><button data-act="chat" data-nav="chat">ИИ-чат</button><button data-act="set" data-nav="set">Настройки</button></nav></header>
+<main id="main"></main>
+</div>
+<div id="toast"></div>
+<script>
+let IV=[5,24,48,120,240,360].map(h=>h*36e5); // 5ч, 1д, 2д, 5д, 10д, 15д (дальше — каждые 15 дней)
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={mods:[],last:null};
+try{const r=localStorage.getItem('lexi_v1');if(r){const p=JSON.parse(r);if(p&&Array.isArray(p.mods))S=p}}catch(e){}
+const save=()=>{S.ts=Date.now();try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}syncSoon()};
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const mod=id=>id==='review'?revMod():S.mods.find(m=>m.id===id);
+const isDue=w=>w.due!=null&&w.due<=Date.now();
+const dueList=()=>{const r=[];S.mods.forEach(m=>m.words.forEach(w=>{if(isDue(w))r.push({m,w})}));return r.sort((a,b)=>a.w.due-b.w.due)};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=ms=>{const h=ms/36e5;return h<48?Math.max(1,Math.ceil(h))+' ч':Math.round(h/24)+' д'};
+const status=w=>w.due==null?'новое':isDue(w)?'к повторению':'через '+fmt(w.due-Date.now());
+let V=S.last&&mod(S.last)?{n:'mod',id:S.last}:{n:'home'},ST=null,confirmDel=false,lastDel=null,tt;
+function toast(t,lbl,fn){const el=$('#toast');el.innerHTML=esc(t)+(lbl?' <button id="tb">'+esc(lbl)+'</button>':'');el.classList.add('on');if(lbl)$('#tb').onclick=()=>{fn();el.classList.remove('on')};clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),lbl?5000:3200)}
+function go(n,id){V={n,id:n==='review'?'review':id};if(n!=='read'){rdStop();if(MU)music()}confirmDel=false;if(n==='mod'){S.last=id;save()}render();window.scrollTo(0,0)}
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===(V.n==='chat'?'chat':V.n==='set'?'set':V.n==='books'||V.n==='read'?'books':'home')));
+  ({home:rHome,mod:rMod,review:rMod,study:rStudy,chat:rChat,ex:rEx,ws:rWs,tx:rTx,set:rSet,books:rBooks,read:rRead}[V.n])($('#main'));updRd();
+}
+function rHome(m){
+  const d=dueList().length,tot=S.mods.reduce((a,x)=>a+x.words.length,0),lr=S.mods.reduce((a,x)=>a+x.words.filter(w=>w.st>=3).length,0),c=LW.cur;
+  m.innerHTML=`<h1>Привет</h1><p class="note">слова · карточки · лучшие дни</p><div class="stats"><div><b>${tot}</b><span>всего слов</span></div><div><b>${lr}</b><span>выучено</span></div><div><b>${d}</b><span>к повторению</span></div></div><div class="pbar"><i style="width:${tot?lr/tot*100:0}%"></i></div><small>Выучено: слово верно вспомнили 3 раза подряд</small><div class="lw"><div class="lwh"><span class="chip">${S.cfg.lvl||'B1'}</span>${c&&c.k?`<span class="chip">${esc(c.k)}</span>`:''}</div>${LW.load?'<div class="lwt">Подбираю…</div>':c?`<div class="lwt">${esc(c.t)}</div><div>${esc(c.tr)}</div><div class="exs">${esc(c.ex||'')}</div>`:'<div class="mu">Нажмите «Новое слово», чтобы получить слово или фразу вашего уровня.</div>'}<div class="bar2"><button class="btn" data-act="nextw">Новое слово</button>${c?`<select id="lm" class="ivu">${S.mods.map(x=>`<option value="${x.id}" ${x.id===S.rdMod?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">Новый модуль «Слова дня»</option>'}</select><button class="btn alt" data-act="addw">В словарь</button><button class="ghost" data-act="say" data-t="${esc(c.t)}">Озвучить</button>`:''}</div></div>
+  <div class="card rv" data-act="open-review"><div><b style="font-size:18px"> Повторение</b><small>Слова по кривой запоминания</small></div><span class="badge">${d}</span></div>
+  <h2>Мои модули</h2><div class="grid">${S.mods.map(x=>`<div class="card" data-act="open-mod" data-id="${x.id}"><b>${esc(x.name)}</b><small>${x.words.length} слов</small></div>`).join('')}<div class="card add" data-act="new-mod">＋ Новый модуль</div></div>`;
+}
+function rMod(m){
+  const rv=V.n==='review',M=rv?null:mod(V.id);
+  if(!rv&&!M){go('home');return}
+  let h=`<button class="ghost" data-act="home">← Назад</button>`;
+  if(rv){
+    const all=[];S.mods.forEach(x=>x.words.forEach(w=>{if(w.due!=null)all.push({m:x,w})}));all.sort((a,b)=>a.w.due-b.w.due);
+    const d=dueList().length;
+    h+=`<h1> Повторение</h1><p class="mu">Системный модуль: сюда слова попадают сами по кривой запоминания. К повторению сейчас: <b>${d}</b> · всего в кривой: ${all.length}</p>
+    <div class="bar2"><div><button class="btn" data-act="study-review" ${d?'':'disabled'}>Повторять (${d})</button>${S.sess&&S.sess.review?`<button class="btn" data-act="resume">Продолжить (${S.sess.review.q.length})</button>`:''}<button class="btn alt" data-act="ex" ${all.length?'':'disabled'}>Упражняться</button><button class="btn alt" data-act="ws" ${all.length?'':'disabled'}>Филворд</button><button class="btn alt" data-act="tx" ${all.length?'':'disabled'}>Текст с пропусками</button></div></div>
+    ${all.length?all.map(({m:x,w})=>wordRow(w,x.name,false)).join(''):'<div class="empty">Пока пусто. Свайпните слово вправо или влево в любом модуле, и оно попадёт сюда.</div>'}`;
+  }else{
+    h+=`<input class="title" id="mt" value="${esc(M.name)}" maxlength="60" aria-label="Название модуля">
+    <form id="af" autocomplete="off"><div class="row"><input id="wi" placeholder="Новое слово или фраза…" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="ab" type="submit">Добавить</button></div>
+    <input id="ti" placeholder="Свой перевод (необязательно: если заполнить, ИИ не используется)"></form>
+    <details class="paste"><summary class="ghost">Быстрая вставка списка (без ИИ)</summary><p class="mu">По одному слову на строку: слово — перевод — пример. Разделитель: тире, | или Tab.</p><textarea id="qi" rows="7" placeholder="apple — яблоко — I eat an apple. — Я ем яблоко."></textarea><button class="btn" data-act="qadd" style="margin-top:12px">Добавить список</button></details>
+    <div class="bar2"><span class="mu">${M.words.length} слов</span><div>${S.sess&&S.sess[M.id]?`<button class="btn" data-act="resume">Продолжить (${S.sess[M.id].q.length})</button> `:''}<button class="btn" data-act="study" ${M.words.length?'':'disabled'}>Учить все</button> <button class="btn alt" data-act="ex" ${M.words.length?'':'disabled'}> Упражняться</button> <button class="btn alt" data-act="ws" ${M.words.length?'':'disabled'}>Филворд</button> <button class="btn alt" data-act="tx" ${M.words.length?'':'disabled'}>Текст с пропусками</button> <button class="ghost danger" data-act="del-mod">${confirmDel?'Точно удалить?':'Удалить модуль'}</button></div></div>
+    ${M.words.length?M.words.map(w=>wordRow(w,'',true)).join(''):'<div class="empty">В модуле пока нет слов. Введите первое выше.</div>'}`;
+  }
+  m.innerHTML=h;
+  const mt=$('#mt');if(mt)mt.onchange=()=>{M.name=mt.value.trim()||M.name;mt.value=M.name;save()};
+  if(!rv&&!M.words.length&&$('#wi'))$('#wi').focus();
+}
+function wordRow(w,modName,del){
+  return `<div class="w"><div><b>${esc(w.en)}</b> <span class="mu">${esc(w.ph||'')}</span><div class="trs">${esc(w.tr)}</div>${w.ex?`<div class="exs">${esc(w.ex)}</div>`:''}${modName?`<small>${esc(modName)}</small>`:''}</div><div class="side"><button class="x" data-act="say" data-t="${esc(w.en)}" title="Озвучить">${SPK}</button><span class="chip ${isDue(w)?'hot':''}">${status(w)}</span>${del?`<button class="x" data-act="del-word" data-id="${w.id}" title="Удалить">✕</button>`:''}</div></div>`;
+}
+/* ---------- ИИ ---------- */
+let SM=null;
+async function sm(){if(SM)return SM;try{if(window.claude)SM=await claude.use('sample')}catch(e){}if(!SM&&getKey())SM=apiSample();return SM}
+const errMsg=e=>e&&e.code==='not_granted'?'Нет разрешения на использование ИИ':e&&e.code==='rate_limited'?'Слишком много запросов, подождите минуту':(e&&e.message)||'неизвестная ошибка';
+async function translate(en){
+  const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках или введите свой перевод');
+  const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Верни ТОЛЬКО JSON без пояснений: {"ph":"транскрипция","tr":"полный перевод: все основные значения на русском, сгруппированные по частям речи, каждая часть речи с новой строки, например «сущ.: …», «гл.: …»; значения через запятую, самые частые первыми","ex":"один короткий пример на английском — его перевод на русском"}`,{modelTier:'quick'});
+  if(!r||!r.tr)throw new Error('ИИ вернул пустой ответ');
+  return {tr:String(r.tr),ph:String(r.ph||''),ex:String(r.ex||'')};
+}
+function busy(b){const x=$('#ab');if(x){x.disabled=b;x.textContent=b?'Перевожу…':'Добавить'}}
+async function addWord(){
+  const wi=$('#wi'),ti=$('#ti'),M=mod(V.id);if(!wi||!M)return;
+  const en=wi.value.trim(),my=ti.value.trim();if(!en)return;
+  if(M.words.some(w=>w.en.toLowerCase()===en.toLowerCase())){toast('Такое слово уже есть в модуле');return}
+  const w={id:uid(),en,tr:my,ex:'',ph:'',st:0,due:null};
+  if(!my){busy(true);try{Object.assign(w,await translate(en))}catch(e){busy(false);toast(errMsg(e));return}}
+  M.words.unshift(w);save();render();const n=$('#wi');if(n)n.focus();
+}
+/* ---------- Озвучка ---------- */
+function pickVoice(){
+  const L=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]/i.test(v.lang));if(!L.length)return null;
+  const want=S.acc==='GB'?/en[-_]GB/i:/en[-_]US/i;
+  const sc=v=>(want.test(v.lang)?100:/en[-_](US|GB)/i.test(v.lang)?20:0)+(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced/i.test(v.name)?50:0)+(/google/i.test(v.name)?30:0)+(/samantha|daniel|serena|aria|jenny|guy|ava|allison|karen|oliver/i.test(v.name)?15:0)-(/espeak|compact/i.test(v.name)?80:0);
+  return L.sort((a,b)=>sc(b)-sc(a))[0];
+}
+function speak(t){
+  if(!window.speechSynthesis||!t){toast('Озвучка не поддерживается в этом браузере');return}
+  const u=new SpeechSynthesisUtterance(t),v=pickVoice();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=S.acc==='GB'?'en-GB':'en-US';
+  u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+/* ---------- Карточки ---------- */
+function startStudy(items,back,key){if(!items.length)return;ST={q:shuffle(items.slice()),total:items.length,done:0,flip:false,back,key};V={n:'study'};saveSess();render()}
+function rStudy(m){
+  if(!ST){go('home');return}
+  if(!ST.q.length){m.innerHTML=`<div class="empty" style="padding-top:60px"><h1>Готово!</h1><p>Вы прошли все карточки (${ST.total}). Слова добавлены в «Повторение» по кривой запоминания.</p><button class="btn" data-act="exit">Вернуться</button></div>`;return}
+  const c=ST.q[0].w,ee=(c.ex||'').split(/\s[—–-]\s/)[0];
+  m.innerHTML=`<div class="top"><button class="ghost" data-act="exit">✕</button><div class="bar"><i style="width:${ST.done/ST.total*100}%"></i></div><span class="mu">${ST.done}/${ST.total}</span></div>
+  <div class="stage"><div id="card"><div class="fc ${ST.flip?'flip':''}"><div class="face"><div class="big">${esc(c.en)}</div>${c.ph?`<div class="mu">${esc(c.ph)}</div>`:''}<button class="spk" data-act="say" data-t="${esc(c.en)}" aria-label="Озвучить">${SPK}</button><small class="hint">нажмите, чтобы перевернуть</small></div><div class="face back"><div class="tr">${esc(c.tr)}</div>${c.ex?`<div class="ex">${esc(c.ex)}</div><button class="spk sm" data-act="say" data-t="${esc(ee)}">${SPK} пример</button>`:''}</div></div></div></div>
+  <div class="acts"><button class="rb no" data-act="no">✗ Не знаю</button><button class="rb ok" data-act="yes">✓ Знаю</button></div>
+  <p class="mu c">Стрелки ← / →: не знаю / знаю (или свайп) · ↑ / ↓ или пробел: перевернуть</p><div class="bar2" style="justify-content:center"><button class="ghost" data-act="auto">${S.auto===false?'Автоозвучка: выкл.':'Автоозвучка: вкл.'}</button><button class="ghost" data-act="acc">Акцент: ${S.acc==='GB'?'британский':'американский'}</button></div>`;
+  bindCard();if(S.auto!==false)setTimeout(()=>speak(c.en),300);
+}
+function bindCard(){
+  const el=$('#card'),st=$('.stage');let x0=null,dx=0,moved=false;
+  el.onpointerdown=e=>{if(e.target.closest('[data-act]'))return;x0=e.clientX;dx=0;moved=false;try{el.setPointerCapture(e.pointerId)}catch(_){}el.style.transition='none'};
+  el.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)>6)moved=true;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;st.dataset.d=dx>40?'r':dx<-40?'l':''};
+  el.onpointerup=()=>{if(x0==null)return;x0=null;el.style.transition='transform .25s';
+    if(dx>110)fly(1);else if(dx<-110)fly(-1);else{el.style.transform='';st.dataset.d='';if(!moved){ST.flip=!ST.flip;el.querySelector('.fc').classList.toggle('flip',ST.flip)}}};
+  el.onpointercancel=()=>{x0=null;el.style.transform='';st.dataset.d=''};
+}
+let flying=false;
+function fly(d){
+  if(flying||!ST||!ST.q.length)return;flying=true;const el=$('#card');
+  el.style.transition='transform .25s,opacity .25s';el.style.transform=`translateX(${d*700}px) rotate(${d*25}deg)`;el.style.opacity=0;
+  setTimeout(()=>{flying=false;answer(d>0)},230);
+}
+function answer(ok){
+  if(!ST||!ST.q.length)return;
+  const it=ST.q.shift(),w=it.w,now=Date.now();
+  if(ok){if(w.due==null||w.due<=now){w.due=now+IV[Math.min(w.st,IV.length-1)];w.st++}ST.done++}
+  else{w.st=0;w.due=now;ST.q.splice(Math.min(3,ST.q.length),0,it)}
+  ST.flip=false;saveSess();render();
+}
+document.addEventListener('keydown',e=>{
+  if(V.n!=='study'||!ST||!ST.q.length||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='ArrowRight')fly(1);else if(e.key==='ArrowLeft')fly(-1);
+  else if(e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();ST.flip=!ST.flip;$('.fc').classList.toggle('flip',ST.flip)}
+});
+/* ---------- Чат с ИИ ---------- */
+/* ---------- Упражнения ---------- */
+const short=t=>String(t||'').split('\n')[0].replace(/^[^:]{1,12}:\s*/,'').split(/[,;]/).slice(0,2).map(x=>x.trim()).filter(Boolean).join(', ')||String(t||'');
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+const pick=(a,n)=>shuffle(a.slice()).slice(0,n);
+const uniq=a=>[...new Set(a)];
+const sp=t=>{const p=String(t||'').split(/\s[—–-]\s/);return [p[0].trim(),p.slice(1).join(' — ')]};
+let EX=null,WS=null,exBusy=false;
+async function fillEx(M){
+  const ms=M.words.filter(w=>!w.ex).slice(0,12);if(!ms.length)return;
+  const s=await sm();if(!s)return;toast('Готовлю примеры…');
+  try{
+    let r=await s.json(`Для каждого английского слова придумай короткое естественное предложение (4–9 слов) с этим словом. Формат: «английское предложение — перевод на русский». Слова: ${ms.map(w=>w.en).join(', ')}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick'});
+    if(!Array.isArray(r))r=r&&(r.items||r.words)||[];
+    r.forEach(x=>{const w=ms.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex)w.ex=String(x.ex)});save();
+  }catch(e){}
+}
+async function startEx(){
+  if(exBusy)return;const M=mod(V.id);if(!M||!M.words.length)return;
+  exBusy=true;
+  const mk=async()=>{M.words.forEach(w=>w.fx='');await fresh(pick(M.words,12));const all=S.mods.flatMap(x=>x.words),q=[];
+  M.words.forEach(w=>{
+    const others=all.filter(x=>x.en.toLowerCase()!==w.en.toLowerCase()),[ee,ru]=sp(w.fx),ks=['type','listen'];
+    const ix=ee.toLowerCase().indexOf(w.en.toLowerCase()),okc=ix>=0&&(ix===0||!/[a-z]/i.test(ee[ix-1]));
+    if(others.length){ks.push('mc1','mc2');if(okc)ks.push('cloze')}
+    const n=ee?ee.split(' ').length:0;if(n>=3&&n<=10)ks.push('build');
+    pick(ks,2).forEach(k=>{
+      const o={k,w,a:w.en,p:short(w.tr)},d=pick(others,3);
+      if(k==='mc1'){o.p=w.en;o.a=short(w.tr);o.o=shuffle(uniq([o.a,...d.map(x=>short(x.tr))]))}
+      if(k==='mc2'||k==='cloze')o.o=shuffle(uniq([w.en,...d.map(x=>x.en)]));
+      if(k==='cloze'){o.p=ee.slice(0,ix)+'_____'+ee.slice(ix+w.en.length);o.ru=ru}
+      if(k==='build'){o.a=ee;o.t=ee.split(' ');o.p=ru||short(w.tr)}
+      if(o.o&&o.o.length<2)return;q.push(o);
+    });
+  });
+  return shuffle(q).slice(0,14)};
+  toast('Готовлю задания…');const q0=await mk();exBusy=false;if(!q0.length)return;
+  EX={mk,q:q0,i:0,sc:0,ans:null,ok:false,pl:null,out:[],sp:-1};V={n:'ex',id:M.id};render();window.scrollTo(0,0);
+}
+function exAns(ok,v){const q=EX.q[EX.i];EX.ans=v;EX.ok=ok;if(ok)EX.sc++;if(q.k!=='listen')speak(q.w.en);render()}
+function exCheck(){const i=$('#ei'),q=EX.q[EX.i];if(!i||EX.ans!=null||!i.value.trim())return;exAns(norm(i.value)===norm(q.a),i.value)}
+function rEx(m){
+  if(!EX){go('home');return}
+  const q=EX.q[EX.i];
+  if(EX.load){m.innerHTML='<div class="empty" style="margin-top:40px">Готовлю новые задания…</div>';return}
+  if(!q){const p=EX.sc/EX.q.length;m.innerHTML=`<div class="empty" style="margin-top:40px"><h1>${EX.sc} из ${EX.q.length}</h1><p>${p>.8?'Отличный результат!':p>.5?'Неплохо, ещё один подход закрепит.':'Повторите слова и попробуйте снова.'}</p><button class="btn" data-act="ex">Ещё раз</button> <button class="ghost" data-act="xmod">В модуль</button></div>`;return}
+  const A=EX.ans!=null,T={mc1:'Выберите перевод',mc2:'Выберите слово по переводу',type:'Напишите по-английски',listen:'Послушайте и напишите слово',cloze:'Вставьте пропущенное слово',build:'Составьте предложение'}[q.k];
+  if(q.k==='build'&&!EX.pl){EX.pl=shuffle(q.t.slice());EX.out=[]}
+  let b=`<div class="top"><button class="ghost" data-act="xmod">✕</button><span class="mu" style="flex:1;text-align:right">Верно ${EX.sc} из ${EX.i+(EX.ans!=null?1:0)}</span></div><h2>${T}</h2>`;
+  if(q.o){
+    b+=`<div class="qt">${esc(q.p)}</div>${q.ru?`<p class="mu c">${esc(q.ru)}</p>`:''}<div class="opts">${q.o.map((o,j)=>`<button class="opt ${A?(o===q.a?'g':j===EX.ans?'r':''):''}" data-act="eo" data-v="${j}" ${A?'disabled':''}>${esc(o)}</button>`).join('')}</div>`;
+  }else if(q.k==='build'){
+    b+=`<div class="qt">${esc(q.p)}</div><div class="bout">${EX.out.map((p,j)=>`<button class="tk" data-act="bu" data-v="${j}" ${A?'disabled':''}>${esc(EX.pl[p])}</button>`).join('')||'<small>Нажимайте слова по порядку</small>'}</div><div class="row2">${EX.pl.map((t,p)=>EX.out.includes(p)?'':`<button class="tk" data-act="bp" data-v="${p}" ${A?'disabled':''}>${esc(t)}</button>`).join('')}</div>${A?'':'<button class="btn" data-act="bc" style="width:100%;margin-top:14px">Проверить</button>'}`;
+  }else{
+    b+=(q.k==='listen'?`<div class="c"><button class="spk" data-act="say" data-t="${esc(q.a)}">${SPK}</button></div>`:`<div class="qt">${esc(q.p)}</div>`)+`<form id="ef" autocomplete="off" style="margin-top:16px"><input id="ei" ${A?'disabled value="'+esc(EX.ans)+'"':''} placeholder="Введите слово…" autocapitalize="off" spellcheck="false">${A?'':'<button class="btn" style="margin-top:10px;width:100%">Проверить</button>'}</form>`;
+  }
+  if(A)b+=`<div class="fb ${EX.ok?'g':'r'}">${EX.ok?'Верно! ':'Правильно: '+esc(q.a)}</div><button class="btn" data-act="en" style="width:100%">Дальше →</button>`;
+  m.innerHTML=b;
+  if(q.k==='listen'&&!A&&EX.sp!==EX.i){EX.sp=EX.i;setTimeout(()=>speak(q.a),300)}
+  const ei=$('#ei');if(ei&&!A)ei.focus();
+}
+function startWs(){
+  const M=mod(V.id);if(!M)return;
+  const ws=M.words.map(w=>({en:w.en,L:w.en.toUpperCase().replace(/[^A-Z]/g,''),clue:short(w.tr),d:false})).filter(x=>x.L.length>=3&&x.L.length<=12);
+  if(!ws.length){toast('Нужны слова латиницей длиной от 3 букв');return}
+  const W=pick(ws,8),n=Math.min(12,Math.max(8,Math.max(...W.map(x=>x.L.length))+1)),g=Array(n*n).fill(''),D=[[1,0],[0,1],[1,1],[1,-1]],placed=[];
+  W.forEach(x=>{for(let t=0;t<300;t++){
+    const [dx,dy]=D[Math.floor(Math.random()*4)],r=Math.floor(Math.random()*n),c=Math.floor(Math.random()*n),er=r+dy*(x.L.length-1),ec=c+dx*(x.L.length-1);
+    if(er<0||er>=n||ec<0||ec>=n)continue;
+    let ok=true;for(let k=0;k<x.L.length;k++){const v=g[(r+dy*k)*n+c+dx*k];if(v&&v!==x.L[k]){ok=false;break}}
+    if(!ok)continue;for(let k=0;k<x.L.length;k++)g[(r+dy*k)*n+c+dx*k]=x.L[k];placed.push(x);break}});
+  const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZ';g.forEach((v,i)=>{if(!v)g[i]=AB[Math.floor(Math.random()*26)]});
+  WS={n,g,w:placed,f:new Set(),s:null};V={n:'ws',id:M.id};render();window.scrollTo(0,0);
+}
+function wsTap(i){
+  if(WS.s==null){WS.s=i;render();return}
+  const j=WS.s,n=WS.n;WS.s=null;
+  const r1=Math.floor(j/n),c1=j%n,dr=Math.floor(i/n)-r1,dc=i%n-c1,len=Math.max(Math.abs(dr),Math.abs(dc))+1;
+  if(i!==j&&(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))){
+    const cells=[];for(let k=0;k<len;k++)cells.push((r1+Math.sign(dr)*k)*n+c1+Math.sign(dc)*k);
+    const s=cells.map(x=>WS.g[x]).join(''),x=WS.w.find(y=>!y.d&&(y.L===s||y.L===[...s].reverse().join('')));
+    if(x){x.d=true;cells.forEach(c=>WS.f.add(c));speak(x.en);toast('Нашли: '+x.en)}else toast('Это не слово из списка');
+  }else if(i!==j)WS.s=i;
+  render();
+}
+function rWs(m){
+  if(!WS){go('home');return}
+  const f=WS.w.filter(x=>x.d).length,win=f===WS.w.length;
+  m.innerHTML=`<div class="top"><button class="ghost" data-act="xmod">✕ Выйти</button><span class="mu">Найдено ${f} из ${WS.w.length}</span></div><h1 style="font-size:30px">Филворд</h1><p class="mu">Нажмите первую и последнюю букву слова. Слова идут → ↓ ↘ ↗ и в обратную сторону.</p>
+  <div class="gws" style="grid-template-columns:repeat(${WS.n},1fr)">${WS.g.map((c,i)=>`<button class="gc ${WS.f.has(i)?'f':''} ${WS.s===i?'s':''}" data-act="gc" data-v="${i}">${c}</button>`).join('')}</div>
+  <h2>Найдите слова</h2><div class="row2">${WS.w.map(x=>`<span class="chip ${x.d?'hot':''}">${esc(x.d?x.en:x.clue)}</span>`).join('')}</div>
+  ${win?'<div class="fb g"> Все слова найдены!</div><button class="btn" data-act="ws">Новый филворд</button>':''}`;
+}
+/* ---------- Текст с пропусками ---------- */
+const SPK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+let TX=null;
+async function startTx(){
+  const M=mod(V.id);if(!M||!M.words.length||(TX&&TX.load))return;
+  M.used=(M.used||[]).filter(id=>M.words.some(w=>w.id===id));
+  let pool=M.words.filter(w=>!M.used.includes(w.id)),reset=false;
+  if(!pool.length){M.used=[];pool=M.words.slice();reset=true}
+  const ws=pick(pool,20),me={mid:M.id,load:true,items:[]};
+  TX=me;V={n:'tx',id:M.id};render();window.scrollTo(0,0);
+  if(reset)toast('Все слова пройдены, начинаем новый круг');
+  try{
+    const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
+    const r=await s.json(`Напиши связный интересный текст на английском (уровень B1, 12–20 предложений, можно с абзацами). Тема и сюжет должны быть новыми и необычными, не похожими на прежние тексты: ${(M.titles||[]).slice(-8).join('; ')||'пока нет'}. Зерно: ${Math.random()}. Каждое слово из списка нужно использовать в тексте РОВНО ОДИН раз, в точности в той форме, как оно дано, без изменения формы. На месте слова поставь маркер {N}, где N — номер слова из списка, а само слово не пиши. Слова: ${ws.map((w,i)=>(i+1)+'. '+w.en).join('; ')}. Верни ТОЛЬКО JSON {"title":"заголовок","text":"текст с маркерами"}`,{modelTier:'quick',cache:false});
+    const t=String(r&&r.text||''),items=ws.map((w,i)=>({w,n:i+1})).filter(x=>t.includes('{'+x.n+'}'));
+    if(items.length<Math.min(3,ws.length))throw new Error('ИИ не смог составить текст, попробуйте ещё раз');
+    me.items=items;me.title=String(r.title||'Текст');M.titles=(M.titles||[]).concat(me.title).slice(-12);save();me.text=t;me.load=false;
+  }catch(e){if(TX===me){TX=null;go(M.id==='review'?'review':'mod',M.id);toast(errMsg(e))}return}
+  if(TX===me&&V.n==='tx')render();
+}
+const txOcc=()=>TX.text.split(/\{(\d+)\}/).filter((p,j)=>j%2).map(p=>TX.items.find(x=>x.n===+p)).filter(Boolean);
+function txCheck(){
+  const ins=[...document.querySelectorAll('.gi')];if(!TX||TX.res||!ins.length)return;
+  const occ=txOcc();TX.vals=ins.map(i=>i.value);TX.res=occ.map((it,i)=>norm(TX.vals[i]||'')===norm(it.w.en));
+  const M=mod(TX.mid);M.used=uniq([...(M.used||[]),...TX.items.map(x=>x.w.id)]);save();render();window.scrollTo(0,0);
+}
+function rTx(m){
+  if(!TX){go('home');return}
+  const M=mod(TX.mid),left=M?M.words.filter(w=>!(M.used||[]).includes(w.id)).length:0;
+  const top=`<div class="top"><button class="ghost" data-act="xmod">✕ Выйти</button><span class="mu">Слов в текущем круге: ${left}</span></div>`;
+  if(TX.load){m.innerHTML=top+'<h1 style="font-size:28px">Пишу текст…</h1><p class="mu">ИИ составляет текст с вашими словами, это займёт несколько секунд.</p><div class="empty">Подождите немного</div>';return}
+  const parts=TX.text.split(/\{(\d+)\}/);let h='',k=0;
+  parts.forEach((p,j)=>{
+    if(j%2===0){h+=esc(p).replace(/\n/g,'<br>');return}
+    const it=TX.items.find(x=>x.n===+p);if(!it)return;
+    const i=k++,en=it.w.en,st=`style="width:${Math.max(6,en.length+2)}ch"`;
+    if(TX.res){const ok=TX.res[i];h+=`<input class="gi ${ok?'g':'r'}" ${st} disabled value="${esc(TX.vals[i])}">${ok?'':`<b class="ans">${esc(en)}</b>`}`}
+    else h+=`<input class="gi" ${st} data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false">`;
+    h+=` <span class="tl">(${esc(short(it.w.tr))})</span>`;
+  });
+  const sc=TX.res?TX.res.filter(Boolean).length:0;
+  m.innerHTML=top+`<h1 style="font-size:28px">${esc(TX.title)}</h1><p class="mu">Впишите английское слово на место пропуска. В скобках его перевод. Enter переходит к следующему.</p>${TX.res?`<div class="fb ${sc===TX.res.length?'g':'r'}">Верно ${sc} из ${TX.res.length}</div>`:''}<div class="txt">${h}</div>`+(TX.res?`<div class="bar2" style="margin-top:16px"><button class="btn" data-act="tx">Новый текст</button><button class="ghost" data-act="xmod">В модуль</button></div>`:`<button class="btn" data-act="txc" style="width:100%;margin-top:16px">Проверить</button>`);
+  const f=document.querySelector('.gi:not([disabled])');if(f)f.focus();
+}
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t.classList&&t.classList.contains('gi')&&e.key==='Enter'){
+    e.preventDefault();const ins=[...document.querySelectorAll('.gi:not([disabled])')],n=ins[ins.indexOf(t)+1];n?n.focus():txCheck();return;
+  }
+  if(e.key==='Enter'&&!e.repeat&&V.n==='ex'&&EX&&EX.q[EX.i]&&EX.ans!=null&&!/INPUT|TEXTAREA/.test(t.tagName)){
+    e.preventDefault();exNext();render();window.scrollTo(0,0);
+  }
+});
+/* ---------- Свежие предложения и шум ---------- */
+async function fresh(ws){
+  const s=await sm();if(!s||!ws.length)return;
+  try{
+    const r=await s.json(`Для каждого английского слова придумай НОВОЕ короткое естественное предложение (4–9 слов) с этим словом. Предложения должны быть разными по теме и конструкции и не совпадать с уже использованными (поле used). Формат: «английское предложение — перевод на русский». Данные: ${JSON.stringify(ws.map(w=>({en:w.en,used:(w.hist||[]).slice(-6)})))}. Зерно: ${Math.random()}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',cache:false});
+    (Array.isArray(r)?r:r&&r.items||[]).forEach(x=>{const w=ws.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex){const e=sp(x.ex)[0];if(!(w.hist||[]).includes(e)){w.fx=String(x.ex);w.hist=(w.hist||[]).concat(e).slice(-10)}}});save();
+  }catch(e){}
+}
+function exNext(){EX.i++;EX.ans=null;EX.pl=null;EX.out=[];if(EX.i>=EX.q.length){EX.load=true;EX.mk().then(n=>{EX.q=EX.q.concat(n);EX.load=false;if(V.n==='ex')render()})}}
+let NZ=null;
+function noise(){
+  if(NZ){try{NZ.src.stop();NZ.ctx.close()}catch(e){}NZ=null}
+  else try{
+    const C=new (window.AudioContext||window.webkitAudioContext)(),len=C.sampleRate*6,b=C.createBuffer(1,len,C.sampleRate),d=b.getChannelData(0);let l=0;
+    for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+    const src=C.createBufferSource(),g=C.createGain();src.buffer=b;src.loop=true;g.gain.value=.6;src.connect(g);g.connect(C.destination);src.start();NZ={ctx:C,src};
+  }catch(e){toast('Звук не поддерживается в этом браузере')}
+  const n=$('#nz');if(n){n.classList.toggle('on',!!NZ);n.textContent=NZ?'Шум: вкл.':'Коричневый шум'}
+}
+/* ---------- Настройки ---------- */
+const DIV=[5,24,48,120,240,360];
+S.cfg=Object.assign({iv:DIV.slice(),ac:null,th:'auto',lvl:'B1',rate:.9,voice:''},S.cfg||{});
+function applyCfg(){
+  const c=S.cfg,r=document.documentElement;
+  IV=c.iv.map(h=>h*36e5);
+  if(c.th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',c.th);
+  if(c.ac){r.style.setProperty('--ac',c.ac);const n=parseInt(c.ac.slice(1),16),l=(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255;r.style.setProperty('--acx',l>.6?'#1f1d19':'#fff')}
+  else{r.style.removeProperty('--ac');r.style.removeProperty('--acx')}
+}
+applyCfg();
+function rSet(m){
+  const c=S.cfg,P=[['Розовый',null],['Красный','#e5484d'],['Оранжевый','#f07a2a'],['Жёлтый','#e8b923'],['Зелёный','#3f9b6b'],['Бирюзовый','#1f9aa8'],['Синий','#3b6fd8'],['Фиолетовый','#8a5cf0']];
+  m.innerHTML=`<h1>Настройки</h1>
+  <h2>Уровень слов на главной</h2><div class="seg">${['B1','B2','C1','C2'].map(k=>`<button class="ghost ${(c.lvl||'B1')===k?'on':''}" data-act="lvl" data-id="${k}">${k}</button>`).join('')}</div>
+  <h2>Голос чтения книг</h2><select id="vs" class="ivu" style="width:100%"><option value="">Авто: мужской, уютный</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${c.voice===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>
+  <h2>ИИ вне claude.ai</h2><p class="mu">Если сайт открыт не внутри claude.ai (например, на GitHub), вставьте ключ API Anthropic. Он хранится только в этом браузере.</p><input id="ak" type="password" placeholder="sk-ant-…" autocomplete="off" value="${esc(getKey())}"><small id="aks">${getKey()?'Ключ сохранён на этом устройстве':'Ключ не задан'}</small>
+  <h2>Резервная копия</h2><p class="mu">Перенос данных между устройствами файлом.</p><div class="seg"><button class="ghost" data-act="exp">Скачать копию</button><label class="ghost" style="cursor:pointer">Загрузить копию<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+  <h2>Синхронизация</h2><p class="mu" id="sy">${SYT[SYNC]}</p><button class="ghost" data-act="sync">Синхронизировать сейчас</button>
+  <h2>Тема</h2><div class="seg">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([k,t])=>`<button class="ghost ${c.th===k?'on':''}" data-act="th" data-id="${k}">${t}</button>`).join('')}</div>
+  <h2>Акцентный цвет</h2><div class="sw">${P.map(([n,v])=>`<button class="swb ${c.ac===v?'on':''}" title="${n}" data-act="ac" data-id="${v||'def'}" style="background:${v||'#ff3d8b'}"></button>`).join('')}<label class="swb cust" title="Свой цвет"><input type="color" id="cc" value="${c.ac||'#ff3d8b'}"></label></div>
+  <h2>Интервалы повторений</h2><p class="mu">Через сколько слово вернётся после каждого «знаю». После последнего шага интервал не растёт. Новые значения влияют только на следующие свайпы.</p>
+  ${c.iv.map((h,i)=>{const d=h>=24&&h%24===0;return `<div class="ivr"><span>${i+1}-е повторение</span><input type="number" min="0.1" step="any" class="ivn" value="${d?h/24:h}"><select class="ivu"><option value="1" ${d?'':'selected'}>ч</option><option value="24" ${d?'selected':''}>дн</option></select></div>`}).join('')}
+  <div class="bar2"><button class="btn" data-act="ivs">Сохранить</button><button class="ghost" data-act="ivr">Сбросить</button></div>`;
+  $('#cc').oninput=e=>{c.ac=e.target.value;applyCfg();save()};
+  $('#vs').onchange=e=>{c.voice=e.target.value;save()};
+  $('#ak').oninput=e=>{const v=e.target.value.trim();try{localStorage.setItem('lexi_key',v)}catch(_){}SM=null;const t=$('#aks');if(t)t.textContent=v?'Ключ сохранён на этом устройстве':'Ключ не задан'};
+}
+/* ---------- Книги ---------- */
+S.books=S.books||[];
+let BK=null,POPT=0,POP=null,bkDel=null;
+const bkLoad=id=>{try{return JSON.parse(localStorage.getItem('lexi_bk_'+id))}catch(e){return null}};
+function paginate(t){
+  const P=t.replace(/\r/g,'').split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];let cur='';
+  const push=()=>{if(cur){out.push(cur);cur=''}};
+  P.forEach(p=>{
+    if(p.length>1600){(p.match(/[^.!?]+[.!?]*\s*/g)||[p]).forEach(x=>{if(cur.length+x.length>1400)push();cur+=x});cur+='\n'}
+    else{if(cur.length+p.length>1400)push();cur+=p+'\n'}
+  });push();return out;
+}
+function addBook(title,text){
+  text=String(text||'').trim();if(text.length<50){toast('Текст слишком короткий');return}
+  const pages=paginate(text),id=uid();
+  try{localStorage.setItem('lexi_bk_'+id,JSON.stringify(pages))}catch(e){toast('Книга слишком большая для хранилища браузера (лимит около 5 МБ)');return}
+  S.books.unshift({id,title:(title||'Без названия').slice(0,80),n:pages.length,p:0});save();render();toast('Книга добавлена');
+}
+const pct=b=>Math.round((b.p+1)/b.n*100);
+function rBooks(m){
+  m.innerHTML=`<h1>Книги</h1><p class="note">читай · нажимай · учи</p>
+  <div class="bar2"><label class="btn">Загрузить файл .txt<input type="file" id="bf" accept=".txt,.md,.text,text/plain" hidden></label></div>
+  <details class="paste"><summary class="ghost">Вставить текст</summary><input id="bt" placeholder="Название" style="margin:12px 0"><textarea id="bx" rows="6" placeholder="Вставьте английский текст…"></textarea><button class="btn" data-act="bpaste" style="margin-top:12px">Добавить книгу</button></details>
+  <h2>Моя библиотека</h2>${S.books.length?S.books.map(b=>`<div class="w" data-act="read" data-id="${b.id}" style="cursor:pointer;flex-direction:column"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(b.title)}</b><button class="x" data-act="delbook" data-id="${b.id}">${bkDel===b.id?'Удалить?':'✕'}</button></div><div class="pbar"><i style="width:${pct(b)}%"></i></div><small>стр. ${b.p+1} из ${b.n} · ${pct(b)}%</small></div>`).join(''):'<div class="empty">Пока нет книг. Загрузите текстовый файл или вставьте текст.</div>'}`;
+}
+function rRead(m){
+  const b=S.books.find(x=>x.id===V.id);if(!b){go('books');return}
+  if(!BK||BK.id!==b.id){const pg=bkLoad(b.id);if(!pg){toast('Не удалось открыть книгу');go('books');return}BK={id:b.id,pages:pg}}
+  b.p=Math.max(0,Math.min(b.p,BK.pages.length-1));
+  const known=new Set(S.mods.flatMap(x=>x.words.map(w=>w.en.toLowerCase())));
+  const html=BK.pages[b.p].split('\n').filter(Boolean).map(p=>'<p>'+(p.match(/[^.!?]+[.!?]*["”’)]*\s*/g)||[p]).map(x=>'<span class="st">'+x.replace(/([A-Za-z]+(?:['’-][A-Za-z]+)*)|([^A-Za-z]+)/g,(a,w,o)=>w?`<span class="wd${known.has(w.toLowerCase())?' kn':''}">${w}</span>`:esc(o))+'</span>').join('')+'</p>').join('');
+  m.innerHTML=`<div class="top"><button class="ghost" data-act="books">← Книги</button><span class="mu" style="flex:1;text-align:right">${esc(b.title)}</span></div><div class="pbar"><i style="width:${pct(b)}%"></i></div><small>Прочитано ${pct(b)}% · нажмите на незнакомое слово</small><div class="bar2"><button class="btn" id="rdb" data-act="rd">Слушать вслух</button><select id="rds" class="ivu">${[.8,.9,1,1.1].map(x=>`<option value="${x}" ${(S.cfg.rate||.9)==x?'selected':''}>скорость ${x}</option>`).join('')}</select></div><div class="page">${html}</div>
+  <div class="bar2"><button class="ghost" data-act="pp" ${b.p?'':'disabled'}>← Назад</button><span>стр. <input id="pn" type="number" min="1" max="${b.n}" value="${b.p+1}" style="width:84px;display:inline-block;padding:8px"> из ${b.n}</span><button class="btn" data-act="pn" ${b.p<b.n-1?'':'disabled'}>Вперёд →</button></div>`;
+}
+function closePop(){POPT++;const p=$('#pop');if(p)p.style.display='none'}
+function placePop(p,r){const W=innerWidth,pw=Math.min(310,W-24);p.style.width=pw+'px';p.style.left=Math.min(Math.max(12,r.left+scrollX),scrollX+W-pw-12)+'px';p.style.top=(r.bottom+scrollY+8)+'px'}
+async function wordPop(span){
+  const w=span.textContent,r=span.getBoundingClientRect(),par=span.closest('p').textContent,i=par.indexOf(w),ctx=par.slice(Math.max(0,i-160),i+w.length+160),my=++POPT;
+  let p=$('#pop');if(!p){p=document.createElement('div');p.id='pop';document.body.appendChild(p)}
+  p.style.display='block';p.innerHTML=`<div class="ph"><b>${esc(w)}</b><button class="x" data-act="say" data-t="${esc(w)}">${SPK}</button></div><div class="pt">Перевожу…</div>`;placePop(p,r);
+  try{
+    const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
+    const j=await s.json(`Контекст: «${ctx}». Слово из контекста: «${w}». Верни ТОЛЬКО JSON {"base":"начальная форма слова","ph":"транскрипция","ctx":"перевод слова именно в этом контексте","tr":"полный перевод начальной формы: все основные значения, каждая часть речи с новой строки","ex":"короткое предложение из контекста — перевод на русский"}`,{modelTier:'quick'});
+    if(my!==POPT)return;
+    POP={base:String(j.base||w),ph:String(j.ph||''),tr:String(j.tr||j.ctx||''),ex:String(j.ex||'')};
+    const diff=POP.base.toLowerCase()!==w.toLowerCase();
+    p.innerHTML=`<div class="ph"><b>${esc(w)}</b>${diff?`<small>от ${esc(POP.base)}</small>`:''}<button class="x" data-act="say" data-t="${esc(w)}">${SPK}</button><button class="x" data-act="pclose">✕</button></div><div class="pc">${esc(j.ctx||'')}</div><div class="pt">${esc(POP.tr)}</div><div class="prow"><select id="pm">${S.mods.map(x=>`<option value="${x.id}" ${x.id===S.rdMod?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">Новый модуль «Из книг»</option>'}</select><button class="btn" data-act="padd">В словарь</button></div>`;
+    p.scrollIntoView({block:'nearest',behavior:'smooth'});
+  }catch(e){if(my===POPT)p.innerHTML=`<div class="ph"><b>${esc(w)}</b><button class="x" data-act="pclose">✕</button></div><div class="pt">${esc(errMsg(e))}</div>`}
+}
+function popAdd(){
+  const P=POP;if(!P)return;let m=S.mods.find(x=>x.id===($('#pm')||{}).value);
+  if(!m){m=S.mods.find(x=>x.name==='Из книг');if(!m){m={id:uid(),name:'Из книг',words:[]};S.mods.push(m)}}
+  if(m.words.some(x=>x.en.toLowerCase()===P.base.toLowerCase())){toast('Это слово уже есть в модуле');return}
+  m.words.unshift({id:uid(),en:P.base,tr:P.tr,ph:P.ph,ex:P.ex,st:0,due:null});S.rdMod=m.id;save();closePop();render();toast('Добавлено в «'+m.name+'»');
+}
+function bkPage(d){rdStop();const b=S.books.find(x=>x.id===V.id);if(!b)return;const n=Math.max(0,Math.min(b.n-1,b.p+d));if(n===b.p)return;b.p=n;save();closePop();render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const w=e.target.closest('.wd');if(w&&V.n==='read'){wordPop(w);return}if(!e.target.closest('#pop'))closePop()});
+document.addEventListener('change',async e=>{
+  if(e.target.id==='bf'){const f=e.target.files[0];e.target.value='';if(f)addBook(f.name.replace(/\.[^.]+$/,''),await f.text())}
+  if(e.target.id==='rds'){S.cfg.rate=+e.target.value;if(RD)RD.rate=S.cfg.rate;save()}
+  if(e.target.id==='pn'){const b=S.books.find(x=>x.id===V.id);if(b){b.p=Math.max(0,Math.min(b.n-1,(parseInt(e.target.value)||1)-1));save();closePop();render();window.scrollTo(0,0)}}
+});
+document.addEventListener('keydown',e=>{if(V.n==='read'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='ArrowRight')bkPage(1);else if(e.key==='ArrowLeft')bkPage(-1)}});
+/* ---------- Синхронизация ---------- */
+let DB=null,UID=null,SYNC='off',sy=0;const sent={};
+const SYT={off:'Не подключена. Откройте сайт, войдя в аккаунт claude.ai.',load:'Синхронизирую…',on:'Включена: данные хранятся в вашем аккаунте.',err:'Ошибка синхронизации, попробуйте позже.'};
+const rcol=()=>DB.collection('data/users/'+UID);
+function updSync(){const e=$('#sy');if(e)e.textContent=SYT[SYNC]}
+function syncSoon(){if(!DB||SYNC==='load')return;clearTimeout(sy);sy=setTimeout(async()=>{try{await push();SYNC='on'}catch(e){SYNC='err'}updSync()},2000)}
+async function push(){
+  const col=rcol();
+  await Promise.all(S.mods.map(async m=>{const j=JSON.stringify(m);if(sent[m.id]===j)return;await col.doc('m_'+m.id).set(JSON.parse(j));sent[m.id]=j}));
+  await col.doc('cfg').set({ts:S.ts||Date.now(),order:S.mods.map(m=>m.id),cfg:S.cfg,last:S.last||null,rdMod:S.rdMod||null});
+  const q=await col.get();
+  await Promise.all(q.docs.filter(x=>x.id.startsWith('m_')&&!S.mods.some(m=>'m_'+m.id===x.id)).map(x=>col.doc(x.id).delete()));
+}
+async function syncNow(){
+  if(!DB)return;SYNC='load';updSync();
+  try{
+    const q=await rcol().get(),cd=q.docs.find(x=>x.id==='cfg'),rd=cd&&cd.data();
+    if(q.metadata&&q.metadata.fromCache&&!rd)throw new Error('cache');
+    if(rd&&rd.ts>(S.ts||0)){
+      const mm={};q.docs.forEach(x=>{if(x.id.startsWith('m_'))mm[x.id.slice(2)]=x.data()});
+      const own=S.ts?[]:S.mods.filter(m=>!mm[m.id]);
+      S.mods=(rd.order||[]).filter(id=>mm[id]).map(id=>Object.assign({},mm[id],{id})).concat(own);
+      S.mods.forEach(m=>{sent[m.id]=JSON.stringify(m)});
+      S.cfg=Object.assign({},S.cfg,rd.cfg);S.last=rd.last||null;S.rdMod=rd.rdMod||null;S.ts=own.length?Date.now():rd.ts;
+      try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}
+      applyCfg();if(own.length)await push();
+      if(!['study','ex','tx','read'].includes(V.n))render();
+    }else if(!rd||rd.ts<(S.ts||0))await push();
+    SYNC='on';
+  }catch(e){SYNC='err'}
+  updSync();
+}
+(async()=>{try{if(!window.claude)return;const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;UID=await u.id();if(!UID)return;DB=d;await syncNow()}catch(e){}})();
+document.addEventListener('input',e=>{if(e.target.id==='ci'){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB&&SYNC!=='load')syncNow()});
+/* ---------- Повторение как модуль и сохранение сессии ---------- */
+function revMod(){
+  S.rv=S.rv||{used:[],titles:[]};
+  return {id:'review',name:'Повторение',words:S.mods.flatMap(m=>m.words).filter(w=>w.due!=null),
+    get used(){return S.rv.used},set used(v){S.rv.used=v},get titles(){return S.rv.titles},set titles(v){S.rv.titles=v}};
+}
+function saveSess(){
+  if(!ST||!ST.key)return;S.sess=S.sess||{};
+  if(ST.q.length)S.sess[ST.key]={q:ST.q.map(x=>[x.m.id,x.w.id]),total:ST.total,done:ST.done};else delete S.sess[ST.key];
+  save();
+}
+function resumeSess(k){
+  const s=S.sess&&S.sess[k];if(!s)return;const q=[];
+  s.q.forEach(([a,b])=>{const m=S.mods.find(x=>x.id===a),w=m&&m.words.find(x=>x.id===b);if(w)q.push({m,w})});
+  if(!q.length){delete S.sess[k];save();render();return}
+  ST={q,total:s.total,done:s.done,flip:false,back:k==='review'?{n:'review',id:'review'}:{n:'mod',id:k},key:k};V={n:'study'};render();
+}
+/* ---------- Чтение вслух, музыка, слово уровня ---------- */
+let RD=null,MU=null;
+function rdVoice(){
+  const L=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]/i.test(v.lang));
+  if(S.cfg.voice){const v=L.find(x=>x.name===S.cfg.voice);if(v)return v}
+  const M=/daniel|arthur|oliver|george|guy|ryan|christopher|eric|davis|brian|andrew|thomas|aaron|male|alex|fred|rishi|mark|david|james|liam|roger|tony/i,F=/female|zira|samantha|karen|aria|jenny|ava|allison|susan|sonia|libby|emma|victoria|moira|tessa|fiona|serena|kate|hazel|catherine|natasha|clara/i;
+  const sc=v=>(M.test(v.name)?100:0)-(F.test(v.name)?100:0)+(/en[-_]GB/i.test(v.lang)?25:0)+(/natural|neural|online/i.test(v.name)?60:0)+(/premium|enhanced/i.test(v.name)?50:0)-(/espeak|compact/i.test(v.name)?80:0);
+  return L.sort((a,b)=>sc(b)-sc(a))[0]||null;
+}
+function rdSay(){
+  if(!RD||!RD.on)return;
+  const el=document.querySelectorAll('.st');
+  if(RD.i>=el.length){const b=S.books.find(x=>x.id===V.id);if(b&&b.p<b.n-1){RD.i=0;b.p++;save();render();setTimeout(rdSay,300)}else rdStop();return}
+  document.querySelectorAll('.st.rd').forEach(x=>x.classList.remove('rd'));
+  const e=el[RD.i],my=++RD.t;e.classList.add('rd');e.scrollIntoView({block:'center',behavior:'smooth'});
+  const u=new SpeechSynthesisUtterance(e.textContent.trim()),v=rdVoice();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=RD.rate;u.pitch=.85;
+  u.onend=()=>{if(RD&&RD.on&&my===RD.t){RD.i++;rdSay()}};
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function rdStop(){if(RD)RD.on=false;try{speechSynthesis.cancel()}catch(e){}document.querySelectorAll('.st.rd').forEach(x=>x.classList.remove('rd'));updRd()}
+function rdToggle(){if(RD&&RD.on){rdStop();return}if(!window.speechSynthesis){toast('Озвучка не поддерживается');return}RD={on:true,i:0,t:0,rate:S.cfg.rate||.9};updRd();rdSay()}
+function updRd(){
+  const b=$('#rdb');if(b)b.textContent=RD&&RD.on?'Стоп':'Слушать вслух';
+  const n=$('#nz');if(!n)return;const r=V.n==='read';
+  n.dataset.act=r?'music':'noise';n.textContent=r?(MU?'Музыка: вкл.':'Dark fantasy музыка'):(NZ?'Шум: вкл.':'Коричневый шум');n.classList.toggle('on',r?!!MU:!!NZ);
+}
+function music(){
+  if(MU){MU.ts.forEach(clearTimeout);clearInterval(MU.iv);try{MU.ctx.close()}catch(e){}MU=null;updRd();return}
+  try{
+    const C=new (window.AudioContext||window.webkitAudioContext)(),out=C.createGain();out.gain.value=.5;
+    const len=C.sampleRate*3.5,ib=C.createBuffer(2,len,C.sampleRate);
+    for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
+    const cv=C.createConvolver(),wet=C.createGain(),bus=C.createGain();cv.buffer=ib;wet.gain.value=.7;cv.connect(wet);wet.connect(out);out.connect(C.destination);bus.connect(out);bus.connect(cv);
+    const f=n=>440*Math.pow(2,(n-69)/12);
+    const tone=(n,t,dur,type,vol,att,lp)=>{const o=C.createOscillator(),g=C.createGain(),fl=C.createBiquadFilter();o.type=type;o.frequency.value=f(n);o.detune.value=(Math.random()-.5)*12;fl.type='lowpass';fl.frequency.value=lp;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(fl);fl.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.1)};
+    [38,45].forEach(n=>{const o=C.createOscillator(),g=C.createGain(),fl=C.createBiquadFilter();o.type='sawtooth';o.frequency.value=f(n);fl.type='lowpass';fl.frequency.value=240;g.gain.value=.06;o.connect(fl);fl.connect(g);g.connect(bus);o.start()});
+    const P=[[50,53,57],[46,50,53],[43,46,50],[45,50,53]],sc=[62,64,65,67,69,70,72,74,76,77];let k=0;
+    const chord=()=>{const t=C.currentTime+.1;P[k++%4].forEach(n=>tone(n,t,9,'triangle',.05,3,900))};
+    chord();MU={ctx:C,ts:[],iv:setInterval(chord,8000)};
+    const pl=()=>{if(!MU)return;tone(sc[Math.floor(Math.random()*sc.length)]-(Math.random()<.3?12:0),C.currentTime+.05,3.5,'sine',.07,.01,3000);MU.ts.push(setTimeout(pl,1800+Math.random()*3500))};pl();
+  }catch(e){toast('Звук не поддерживается в этом браузере')}
+  updRd();
+}
+let LW=(()=>{try{return JSON.parse(localStorage.getItem('lexi_lw'))}catch(e){return null}})()||{lvl:'B1',items:[],cur:null,seen:[]};
+const lwSave=()=>{try{localStorage.setItem('lexi_lw',JSON.stringify({lvl:LW.lvl,items:LW.items,cur:LW.cur,seen:LW.seen.slice(-80)}))}catch(e){}};
+async function nextLW(){
+  if(LW.load)return;const lv=S.cfg.lvl||'B1';
+  if(LW.lvl!==lv)LW={lvl:lv,items:[],cur:null,seen:[]};
+  if(!LW.items.length){
+    LW.load=true;if(V.n==='home')render();
+    try{
+      const s=await sm();if(!s)throw new Error('ИИ недоступен: добавьте ключ API в Настройках');
+      const r=await s.json(`Выбери 20 разных единиц лексики уровня ${lv} по ориентиру Oxford 3000/5000 и Cambridge English Vocabulary Profile: смешай отдельные слова, фразовые глаголы, устойчивые фразы, коллокации и идиомы. Не повторяй: ${LW.seen.slice(-40).join(', ')||'ничего'}. Верни ТОЛЬКО JSON-массив [{"t":"единица","k":"слово|фразовый глагол|фраза|коллокация|идиома","tr":"перевод на русском","ex":"пример на английском — перевод"}]`,{modelTier:'quick',cache:false});
+      LW.items=(Array.isArray(r)?r:r&&r.items||[]).filter(x=>x&&x.t&&x.tr);
+    }catch(e){LW.load=false;toast(errMsg(e));if(V.n==='home')render();return}
+    LW.load=false;
+  }
+  if(LW.items.length){LW.cur=LW.items.splice(Math.floor(Math.random()*LW.items.length),1)[0];LW.seen.push(LW.cur.t)}
+  lwSave();if(V.n==='home')render();
+}
+function addLW(){
+  const c=LW.cur;if(!c)return;
+  const sel=$('#lm');let m=S.mods.find(x=>x.id===(sel?sel.value:S.rdMod))||S.mods[0];
+  if(!m){m={id:uid(),name:'Слова дня',words:[]};S.mods.push(m)}
+  if(m.words.some(w=>w.en.toLowerCase()===c.t.toLowerCase())){toast('Уже есть в «'+m.name+'»');return}
+  m.words.unshift({id:uid(),en:c.t,tr:c.tr,ph:'',ex:c.ex||'',st:0,due:null});S.rdMod=m.id;save();toast('Добавлено в «'+m.name+'»');
+}
+/* ---------- ИИ вне claude.ai (свой ключ API), резервная копия ---------- */
+const MODELS={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5'};
+const getKey=()=>{try{return localStorage.getItem('lexi_key')||''}catch(e){return ''}};
+function apiSample(){
+  const call=async body=>{
+    const k=getKey();if(!k)throw new Error('Добавьте ключ API в Настройках');
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+    const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||('Ошибка '+r.status));return j;
+  };
+  const txt=j=>(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');
+  const s=async(input,o={})=>{
+    const msgs=(typeof input==='string'?[{role:'user',content:input}]:input).map(m=>({role:m.role,content:m.content}));
+    if(o.images&&o.images.length){
+      const im=await Promise.all([...o.images].map(f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({type:'image',source:{type:'base64',media_type:f.type||'image/jpeg',data:String(r.result).split(',')[1]}});r.onerror=rej;r.readAsDataURL(f)})));
+      const l=msgs[msgs.length-1];l.content=im.concat([{type:'text',text:l.content}]);
+    }
+    const tools=(o.tools||[]).map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}));
+    let text='';
+    for(let i=0;i<10;i++){
+      const body={model:MODELS[o.modelTier]||MODELS.default,max_tokens:4000,messages:msgs};if(tools.length)body.tools=tools;
+      const j=await call(body);text=txt(j);
+      if(j.stop_reason!=='tool_use')break;
+      msgs.push({role:'assistant',content:j.content});const res=[];
+      for(const b of j.content.filter(x=>x.type==='tool_use')){
+        const t=o.tools.find(x=>x.name===b.name);let out,err=false;
+        try{out=await t.execute(b.input||{})}catch(e){out=String(e.message||e);err=true}
+        res.push({type:'tool_result',tool_use_id:b.id,content:typeof out==='string'?out:JSON.stringify(out),is_error:err});
+      }
+      msgs.push({role:'user',content:res});
+    }
+    if(o.onText)o.onText({text});return {text};
+  };
+  s.json=async(p,o={})=>{
+    const j=await call({model:MODELS[o.modelTier]||MODELS.default,max_tokens:4000,messages:[{role:'user',content:p+'\n\nОтветь только валидным JSON без пояснений и без markdown.'}]});
+    const t=txt(j).replace(/```json|```/g,'').trim(),m=t.match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t);
+  };
+  s.limits=async()=>({images:true});
+  return s;
+}
+function exportData(){
+  const b=new Blob([JSON.stringify({v:1,S})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='lexi-backup.json';document.body.appendChild(a);a.click();a.remove();
+}
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='imp')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d.S||!Array.isArray(d.S.mods))throw 0;
+    Object.assign(S,{mods:d.S.mods,last:d.S.last||null,rdMod:d.S.rdMod||null,sess:d.S.sess||{}});S.cfg=Object.assign(S.cfg,d.S.cfg||{});
+    save();applyCfg();render();toast('Данные загружены');
+  }catch(_){toast('Файл не похож на копию Lexi')}
+});
+function quickAdd(){
+  const M=mod(V.id),t=($('#qi')||{}).value||'';if(!M||!t.trim())return;
+  let a=0,sk=0;const rows=[];
+  t.split('\n').forEach(l=>{
+    l=l.trim();if(!l)return;
+    const p=(/[|\t]/.test(l)?l.split(/\s*[|\t]\s*/):l.split(/\s[—–-]\s/)).map(x=>x.trim()).filter(Boolean);
+    if(p.length<2){sk++;return}
+    rows.push({en:p[0],tr:p[1],ex:p.slice(2).join(' — ')});
+  });
+  rows.reverse().forEach(r=>{
+    if(M.words.some(w=>w.en.toLowerCase()===r.en.toLowerCase())){sk++;return}
+    M.words.unshift({id:uid(),en:r.en,tr:r.tr,ph:'',ex:r.ex,st:0,due:null});a++;
+  });
+  save();render();toast('Добавлено: '+a+(sk?', пропущено: '+sk:''));
+}
+let CH=[],imgs=[],cbusy=false;
+const findMod=k=>{k=String(k==null?'':k).trim().toLowerCase();if(!k)return null;const n=k.match(/\d+/);
+  return S.mods.find(m=>m.id===k)||S.mods.find(m=>m.name.toLowerCase()===k)||(n&&S.mods.find(m=>(m.name.match(/\d+/)||[])[0]===n[0]))||(n&&S.mods[+n[0]-1])||S.mods.find(m=>m.name.toLowerCase().includes(k))||null};
+const needMod=k=>{const m=findMod(k);if(!m)throw new Error('Модуль не найден: '+k+'. Сначала вызови list_modules или create_module.');return m};
+const mk=p=>({type:'object',properties:p,required:Object.keys(p)});
+const WSCH={type:'array',items:{type:'object',properties:{en:{type:'string'},tr:{type:'string',description:'полный перевод по частям речи'},ph:{type:'string'},ex:{type:'string',description:'пример: английский — русский'}},required:['en','tr']}};
+const TOOLS=[
+ {name:'list_modules',description:'Список модулей (номер, id, название, число слов) и сколько слов сейчас в «Повторении».',execute:()=>({modules:S.mods.map((m,i)=>({n:i+1,id:m.id,name:m.name,words:m.words.length})),due_in_review:dueList().length})},
+ {name:'get_words',description:'Слова модуля.',inputSchema:mk({module:{type:'string'}}),execute:({module})=>needMod(module).words.map(w=>({en:w.en,tr:w.tr,ex:w.ex,status:status(w)}))},
+ {name:'create_module',description:'Создать новый модуль.',inputSchema:mk({name:{type:'string'}}),execute:({name})=>{const m={id:uid(),name:String(name).trim().slice(0,60)||'Новый модуль',words:[]};S.mods.push(m);save();return {id:m.id,name:m.name,n:S.mods.length}}},
+ {name:'rename_module',description:'Переименовать модуль.',inputSchema:mk({module:{type:'string'},name:{type:'string'}}),execute:({module,name})=>{const m=needMod(module);m.name=String(name).trim().slice(0,60)||m.name;save();return 'ok'}},
+ {name:'delete_module',description:'Удалить модуль со всеми словами. Только если пользователь явно попросил.',inputSchema:mk({module:{type:'string'}}),execute:({module})=>{const m=needMod(module);S.mods=S.mods.filter(x=>x!==m);if(S.last===m.id)S.last=null;save();return 'удалён: '+m.name}},
+ {name:'add_words',description:'Добавить слова в модуль (дубликаты пропускаются). Сам заполни tr, ph и ex.',inputSchema:mk({module:{type:'string'},words:WSCH}),execute:({module,words})=>{const m=needMod(module);let a=0,sk=[];
+   (words||[]).forEach(x=>{const en=String(x.en||'').trim();if(!en)return;if(m.words.some(w=>w.en.toLowerCase()===en.toLowerCase())){sk.push(en);return}
+   m.words.unshift({id:uid(),en,tr:String(x.tr||''),ph:String(x.ph||''),ex:String(x.ex||''),st:0,due:null});a++});save();return {added:a,skipped_duplicates:sk,module:m.name}}},
+ {name:'delete_words',description:'Удалить слова (по английским написаниям) из модуля.',inputSchema:mk({module:{type:'string'},words:{type:'array',items:{type:'string'}}}),execute:({module,words})=>{const m=needMod(module),l=(words||[]).map(x=>String(x).toLowerCase()),n=m.words.length;m.words=m.words.filter(w=>!l.includes(w.en.toLowerCase()));save();return {deleted:n-m.words.length}}},
+ {name:'update_word',description:'Изменить перевод, транскрипцию или пример слова.',inputSchema:{type:'object',properties:{module:{type:'string'},en:{type:'string'},tr:{type:'string'},ph:{type:'string'},ex:{type:'string'}},required:['module','en']},execute:i=>{const m=needMod(i.module),w=m.words.find(x=>x.en.toLowerCase()===String(i.en).toLowerCase());if(!w)throw new Error('Слово не найдено');['tr','ph','ex'].forEach(k=>{if(i[k]!=null)w[k]=String(i[k])});save();return 'ok'}}
+];
+const SYS=()=>'Ты ассистент внутри приложения для изучения английского. Через инструменты у тебя полный доступ к модулям и словам. Все действия делай только инструментами и не утверждай, что сделал что-то, если инструмент не вызывался. Перед добавлением слов вызови list_modules. «Модуль 3» значит модуль с таким названием или номером. Для каждого слова заполняй en, tr (полный перевод по частям речи), ph (транскрипция) и ex (короткий пример: английский — русский). Если на фото много слов, добавь все. Системный модуль «Повторение» создаётся автоматически и не изменяется. Отвечай по-русски и коротко.';
+function bubble(r,t){const d=document.createElement('div');d.className='m '+r;d.textContent=t;const c=$('#msgs');if(c){c.appendChild(d);window.scrollTo(0,document.body.scrollHeight)}return d}
+function rChat(m){
+  m.innerHTML=`<h1>ИИ-чат</h1><p class="mu">Попросите добавить слова, создать модуль, исправить перевод. Можно прикрепить фото со словами.</p><button class="ghost" data-act="smart">${S.cfg.smart?'Умный режим: вкл. (дороже)':'Быстрый режим (дешёвый)'}</button><div id="msgs"></div><div id="prev"></div>
+  <div class="cin"><label class="ghost" title="Прикрепить фото">Фото<input type="file" id="fi" accept="image/*" multiple hidden></label><textarea id="ci" rows="1" placeholder="Сообщение…"></textarea><button class="btn" id="cs" data-act="send">➤</button></div>`;
+  CH.forEach(x=>bubble(x.r,x.t));prev();
+  $('#ci').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+}
+function prev(){const p=$('#prev');if(p)p.innerHTML=imgs.map((f,i)=>`<span class="chip"> ${esc(f.name||'фото')} <button class="x" data-act="rmimg" data-id="${i}">✕</button></span>`).join('')}
+document.addEventListener('change',e=>{if(e.target.id==='fi'){imgs=imgs.concat([...e.target.files]).slice(0,6);e.target.value='';prev()}});
+async function send(){
+  const ta=$('#ci');if(!ta||cbusy)return;const t=ta.value.trim();if(!t&&!imgs.length)return;
+  const s=await sm();if(!s){bubble('assistant','ИИ недоступен. Если сайт открыт не в claude.ai, добавьте ключ API в Настройках.');return}
+  const files=imgs.slice();imgs=[];ta.value='';ta.style.height='auto';prev();
+  const txt=t||'Добавь слова с фото.';
+  CH.push({r:'user',t:txt});bubble('user',(files.length?'Фото ×'+files.length+' ':'')+txt);
+  const out=bubble('assistant','…');cbusy=true;
+  let msgs=CH.slice(-14).map(x=>({role:x.r,content:x.t}));while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  msgs[msgs.length-1].content=SYS()+'\n\nСообщение пользователя: '+txt;
+  let reply;
+  try{
+    const o={tools:TOOLS,cache:false,modelTier:S.cfg.smart?'default':'quick',onText:({text})=>{if(text)out.textContent=text}};
+    if(files.length){let lim={};try{lim=await s.limits()}catch(_){}if(lim&&lim.images)o.images=files;else bubble('assistant','Фото в этом окне не поддерживаются, отправляю только текст.')}
+    const r=await s(msgs,o);reply=r.text||'Готово.';
+  }catch(e){reply='Ошибка: '+errMsg(e)}
+  out.textContent=reply;CH.push({r:'assistant',t:reply});cbusy=false;window.scrollTo(0,document.body.scrollHeight);
+}
+/* ---------- События ---------- */
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]');if(!a)return;const id=a.dataset.id||a.dataset.v;
+  switch(a.dataset.act){
+    case 'home':go('home');break;
+    case 'chat':go('chat');break;
+    case 'open-mod':go('mod',id);break;
+    case 'open-review':go('review');break;
+    case 'new-mod':{const m={id:uid(),name:'Модуль '+(S.mods.length+1),words:[]};S.mods.push(m);save();go('mod',m.id);break}
+    case 'del-word':{const M=mod(V.id),i=M.words.findIndex(w=>w.id===id);if(i<0)break;const w=M.words.splice(i,1)[0];save();render();toast('Слово удалено','Отменить',()=>{M.words.splice(Math.min(i,M.words.length),0,w);save();render()});break}
+    case 'del-mod':if(!confirmDel){confirmDel=true;render();setTimeout(()=>{if(confirmDel){confirmDel=false;if(V.n==='mod')render()}},4000)}else{const M=mod(V.id);S.mods=S.mods.filter(x=>x!==M);if(S.last===V.id)S.last=null;save();go('home')}break;
+    case 'study':startStudy(mod(V.id).words.map(w=>({m:mod(V.id),w})),{n:'mod',id:V.id},V.id);break;
+    case 'study-review':startStudy(dueList(),{n:'review',id:'review'},'review');break;
+    case 'resume':resumeSess(V.n==='review'?'review':V.id);break;
+    case 'yes':fly(1);break;
+    case 'no':fly(-1);break;
+    case 'exit':V=ST&&ST.back||{n:'home'};ST=null;render();break;
+    case 'say':speak(a.dataset.t);break;
+    case 'ex':startEx();break;
+    case 'ws':startWs();break;
+    case 'tx':startTx();break;
+    case 'noise':noise();break;
+    case 'qadd':quickAdd();break;
+    case 'smart':S.cfg.smart=!S.cfg.smart;save();render();break;
+    case 'exp':exportData();break;
+    case 'music':music();break;
+    case 'rd':rdToggle();break;
+    case 'nextw':nextLW();break;
+    case 'addw':addLW();break;
+    case 'lvl':S.cfg.lvl=id;save();LW={lvl:id,items:[],cur:null,seen:[]};lwSave();render();break;
+    case 'sync':syncNow();break;
+    case 'books':go('books');break;
+    case 'read':go('read',id);break;
+    case 'bpaste':addBook($('#bt').value.trim(),$('#bx').value);break;
+    case 'delbook':{e.stopPropagation();if(bkDel!==id){bkDel=id;render();setTimeout(()=>{bkDel=null},4000)}else{S.books=S.books.filter(b=>b.id!==id);try{localStorage.removeItem('lexi_bk_'+id)}catch(_){}bkDel=null;BK=null;save();render()}break}
+    case 'pp':bkPage(-1);break;
+    case 'pn':bkPage(1);break;
+    case 'pclose':closePop();break;
+    case 'padd':popAdd();break;
+    case 'set':go('set');break;
+    case 'th':S.cfg.th=id;applyCfg();save();render();break;
+    case 'ac':S.cfg.ac=id==='def'?null:id;applyCfg();save();render();break;
+    case 'ivs':{const us=[...document.querySelectorAll('.ivu')],v=[...document.querySelectorAll('.ivn')].map((n,i)=>Math.round(+n.value*+us[i].value*100)/100);
+      if(v.some(x=>!(x>0)))toast('Введите положительные числа');else{S.cfg.iv=v;applyCfg();save();toast('Интервалы сохранены');render()}break}
+    case 'ivr':S.cfg.iv=DIV.slice();applyCfg();save();toast('Интервалы сброшены');render();break;
+    case 'txc':txCheck();break;
+    case 'xmod':{const e2=V.n==='ex'&&EX,n=e2?EX.i+(EX.ans!=null?1:0):0,sc=e2?EX.sc:0;go(V.id==='review'?'review':'mod',V.id);if(e2&&n)toast('Итог: верно '+sc+' из '+n);break}
+    case 'eo':{const q=EX.q[EX.i];if(EX.ans==null)exAns(q.o[+id]===q.a,+id);break}
+    case 'bp':EX.out.push(+id);render();break;
+    case 'bu':EX.out.splice(+id,1);render();break;
+    case 'bc':{const q=EX.q[EX.i];if(EX.ans==null)exAns(norm(EX.out.map(p=>EX.pl[p]).join(' '))===norm(q.a),'x');break}
+    case 'en':exNext();render();window.scrollTo(0,0);break;
+    case 'gc':wsTap(+id);break;
+    case 'auto':S.auto=S.auto===false;save();render();break;
+    case 'acc':S.acc=S.acc==='GB'?'US':'GB';save();render();break;
+    case 'send':send();break;
+    case 'rmimg':imgs.splice(+id,1);prev();break;
+  }
+});
+document.addEventListener('submit',e=>{if(e.target.id==='af'){e.preventDefault();addWord()}if(e.target.id==='ef'){e.preventDefault();exCheck()}});
+render();
+</script>
+</body>
+</html>
