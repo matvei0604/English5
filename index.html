@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -266,6 +267,38 @@ nav button{transition:background .2s,color .2s,border-color .2s,transform .14s}
 #audioStatus .ast{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #audioStatus button{border:1.5px solid var(--ink);border-radius:999px;background:var(--ac);color:var(--acx);padding:7px 11px;font:inherit;font-weight:700}
 @media(min-width:601px){#audioStatus{left:auto;right:18px;bottom:88px;max-width:360px}}
+
+/* Lexi study cards: unified editorial look + smoother swipe */
+.stage{height:clamp(280px,48vh,410px);margin:18px 0 16px;perspective:1000px;contain:layout paint}
+#card{border-radius:24px;touch-action:pan-y;will-change:transform,opacity;transform:translateZ(0)}
+.fc{transition:transform .38s cubic-bezier(.2,.72,.22,1);transform:translateZ(0)}
+.face{border:2px solid var(--ink);border-radius:22px;background:var(--t1);box-shadow:4px 4px 0 var(--ink);padding:clamp(18px,4vw,30px);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{background:var(--t2);color:var(--tx);transform:rotateY(180deg)}
+.face .in{gap:12px}
+.face .big{font-size:clamp(34px,8vw,58px);line-height:1.12;text-shadow:2px 2px 0 var(--or)}
+.face .tr{font-size:clamp(16px,4vw,20px);line-height:1.5;font-weight:600}
+.face .ex{font-size:14px;line-height:1.5;background:var(--gl2);border:1px solid var(--ink);border-radius:14px;padding:10px 14px;margin-top:8px}
+.face .hint{font:11px "IBM Plex Mono",monospace;color:var(--mu);margin-top:18px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.acts .rb{min-height:56px;border-radius:15px;border:1.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font:700 14px "IBM Plex Mono",monospace;transition:transform .12s,box-shadow .12s}
+.acts .rb.no{background:var(--t2);color:var(--tx)}
+.acts .rb.ok{background:var(--t4);color:var(--tx)}
+.acts .rb:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.stage[data-d="r"] .face{box-shadow:0 0 0 3px var(--ok),4px 4px 0 var(--ink)}
+.stage[data-d="l"] .face{box-shadow:0 0 0 3px var(--no),4px 4px 0 var(--ink)}
+#card.is-exiting{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.fc,.acts .rb,#card{transition:none!important}}
+/* Mini-game */
+.game-shell{border:1.5px solid var(--ink);border-radius:22px;background:var(--t1);box-shadow:4px 4px 0 var(--ink);padding:16px;margin:16px 0}
+.game-hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700}
+.game-field{position:relative;height:260px;overflow:hidden;border:1.5px dashed var(--ink);border-radius:16px;background:var(--gl2);margin:14px 0}
+.game-fall{position:absolute;left:50%;top:0;transform:translateX(-50%);padding:10px 18px;border:1.5px solid var(--ink);border-radius:14px;background:var(--t2);box-shadow:3px 3px 0 var(--ink);font:22px "Alfa Slab One",Georgia,serif;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+.game-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.game-answer{min-height:52px;border:1.5px solid var(--ink);border-radius:14px;background:var(--gl2);color:var(--tx);box-shadow:2px 2px 0 var(--ink);font:600 13px "IBM Plex Mono",monospace;padding:10px;cursor:pointer}
+.game-answer:active{transform:translate(2px,2px);box-shadow:none}
+.game-answer:disabled{opacity:.6}
+@media(max-width:480px){.game-field{height:230px}.game-answers{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -319,16 +352,16 @@ function sfx(kind){
 }
 
 function toast(t,lbl,fn){const el=$('#toast');el.innerHTML=esc(t)+(lbl?' <button id="tb">'+esc(lbl)+'</button>':'');el.classList.add('on');if(lbl)$('#tb').onclick=()=>{fn();el.classList.remove('on')};clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),lbl?5000:3200)}
-function go(n,id){V={n,id:n==='review'?'review':id};if(n!=='read'){rdStop();RDPICK=false;if(MU)music()}confirmDel=false;if(n==='mod'){S.last=id;save()}render();window.scrollTo(0,0)}
+function go(n,id){if(V.n==='game'&&n!=='game')gameStop();V={n,id:n==='review'?'review':id};if(n!=='read'){rdStop();RDPICK=false;if(MU)music()}confirmDel=false;if(n==='mod'){S.last=id;save()}render();window.scrollTo(0,0)}
 function render(){
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.nav===(V.n==='chat'?'chat':V.n==='set'?'set':V.n==='books'||V.n==='read'?'books':'home')));
-  ({home:rHome,mod:rMod,review:rMod,study:rStudy,chat:rChat,ex:rEx,ws:rWs,tx:rTx,set:rSet,books:rBooks,read:rRead}[V.n])($('#main'));updRd();
+  ({home:rHome,mod:rMod,review:rMod,study:rStudy,game:rGame,chat:rChat,ex:rEx,ws:rWs,tx:rTx,set:rSet,books:rBooks,read:rRead}[V.n])($('#main'));updRd();
 }
 function rHome(m){
   const d=dueList().length,tot=S.mods.reduce((a,x)=>a+x.words.length,0),lr=S.mods.reduce((a,x)=>a+x.words.filter(w=>w.st>=3).length,0),c=LW.cur;
   m.innerHTML=`<h1>Привет</h1><p class="note">слова · карточки · лучшие дни</p><div class="stats"><div><b>${tot}</b><span>всего слов</span></div><div><b>${lr}</b><span>выучено</span></div><div><b>${d}</b><span>к повторению</span></div></div><div class="pbar"><i style="width:${tot?lr/tot*100:0}%"></i></div><small>Выучено: слово верно вспомнили 3 раза подряд</small><div class="lw"><div class="lwh"><span class="chip">${S.cfg.lvl||'B1'}</span>${c&&c.k?`<span class="chip">${esc(c.k)}</span>`:''}</div>${LW.load?'<div class="lwt">Подбираю…</div>':c?`<div class="lwt">${esc(c.t)}</div><div>${esc(c.tr)}</div><div class="exs">${esc(c.ex||'')}</div>`:'<div class="mu">Нажмите «Новое слово», чтобы получить слово или фразу вашего уровня.</div>'}<div class="bar2"><button class="btn" data-act="nextw">Новое слово</button>${c?`<select id="lm" class="ivu">${S.mods.map(x=>`<option value="${x.id}" ${x.id===S.rdMod?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">Новый модуль «Слова дня»</option>'}</select><button class="btn alt" data-act="addw">В словарь</button><button class="ghost" data-act="say" data-t="${esc(c.t)}">Озвучить</button>`:''}</div></div>
   <div class="card rv" data-act="open-review"><div><b style="font-size:18px"> Повторение</b><small>Слова по кривой запоминания</small></div><span class="badge">${d}</span></div>
-  <h2>Мои модули</h2><div class="grid">${S.mods.map(x=>`<div class="card" data-act="open-mod" data-id="${x.id}"><b>${esc(x.name)}</b><small>${x.words.length} слов</small></div>`).join('')}<div class="card add" data-act="new-mod">＋ Новый модуль</div></div>`;
+  <div class="bar2"><div><button class="btn" data-act="game-start">🎮 Ловец слов</button></div></div><h2>Мои модули</h2><div class="grid">${S.mods.map(x=>`<div class="card" data-act="open-mod" data-id="${x.id}"><b>${esc(x.name)}</b><small>${x.words.length} слов</small></div>`).join('')}<div class="card add" data-act="new-mod">＋ Новый модуль</div></div>`;
 }
 function rMod(m){
   const rv=V.n==='review',M=rv?null:mod(V.id);
@@ -361,7 +394,16 @@ async function sm(){if(SM)return SM;try{if(window.claude)SM=await claude.use('sa
 const errMsg=e=>e&&e.code==='not_granted'?'Нет разрешения на использование ИИ':e&&e.code==='rate_limited'?(e.message||'Сервер временно ограничил частоту запросов. Подождите и повторите попытку.'):(e&&e.message)||'неизвестная ошибка';
 async function translate(en){
   const s=await sm();if(!s)throw new Error('ИИ недоступен: проверьте настройки Worker');
-  const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Дай все основные значения (обычно 2–5, без редких и устаревших). Для каждого значения укажи перевод и отдельный короткий естественный пример на английском с переводом на русский. Верни ТОЛЬКО JSON: {"ph":"транскрипция","items":[{"tr":"краткое значение на русском","ex":"English example. — Русский перевод."}]}`,{modelTier:'quick',maxTokens:1400});
+  const r=await s.json(`Ты подробный англо-русский словарь. Разбери слово или фразу: «${en}».
+Нужно перечислить ВСЕ основные, реально употребительные значения этого слова/фразы (обычно 2–6, иногда больше, если у слова действительно много частых значений). Не ограничивайся одним самым очевидным переводом.
+ВАЖНО РАЗЛИЧАТЬ ЗНАЧЕНИЯ:
+- Указывай разные значения и разные способы употребления, если они часто встречаются в современной речи.
+- Не перечисляй синонимы как отдельные значения и не дроби один смысл на несколько почти одинаковых переводов.
+- Не включай редкие, устаревшие, узкоспециальные значения.
+- Для фразовых глаголов и многозначных слов обязательно проверь основные контексты употребления.
+- К КАЖДОМУ значению дай свой отдельный короткий, естественный пример на английском и точный перевод этого примера на русский. Пример должен показывать именно это значение, а не повторять предыдущий.
+- Перевод значения пиши понятно и конкретно; при необходимости добавь в скобках контекст употребления.
+Формат ответа — ТОЛЬКО JSON без Markdown и пояснений: {"ph":"транскрипция","items":[{"tr":"значение на русском (при необходимости контекст)","ex":"English example. — Русский перевод."}]}. Сначала самые частые значения.`,{modelTier:'quick',maxTokens:1400});
   const arr=Array.isArray(r&&r.items)?r.items:[];
   if(!arr.length)throw new Error('ИИ вернул пустой ответ');
   const tr=arr.map((x,i)=>`${i+1}. ${String(x.tr||'').trim()}${x.ex?`\n   ${String(x.ex).trim()}`:''}`).join('\n');
@@ -419,8 +461,15 @@ function fly(d){
 function answer(ok){
   if(!ST||!ST.q.length)return;
   const it=ST.q.shift(),w=it.w,now=Date.now();
-  if(ok){if(w.due==null||w.due<=now){w.due=now+IV[Math.min(w.st,IV.length-1)];w.st++}ST.done++}
-  else{w.st=0;w.due=now;ST.q.splice(Math.min(3,ST.q.length),0,it)}
+  if(ok){
+    if(w.due==null||w.due<=now){w.due=now+IV[Math.min(w.st,IV.length-1)];w.st++}
+  }else{
+    // Не возвращаем незнакомое слово в текущую очередь.
+    // Оно попадёт в повторение позже, а не через 1–3 карточки.
+    w.st=0;
+    w.due=now+10*60*1000;
+  }
+  ST.done++;
   ST.flip=false;saveSess();
   sfx(!ST.q.length?(ok?'win':'no'):(ok?'ok':'no'));
   render();
@@ -430,6 +479,80 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight')fly(1);else if(e.key==='ArrowLeft')fly(-1);
   else if(e.key===' '||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();ST.flip=!ST.flip;$('.fc').classList.toggle('flip',ST.flip);sfx('pop')}
 });
+
+/* ---------- Мини-игра «Ловец слов» ---------- */
+let GAME=null, gameTimer=null;
+function gamePool(){
+  return S.mods.flatMap(m=>m.words.map(w=>({m,w}))).filter(x=>x.w.en&&x.w.tr);
+}
+function gameStop(){
+  if(gameTimer){clearInterval(gameTimer);gameTimer=null}
+  GAME=null;
+}
+function gameStart(){
+  const pool=gamePool();
+  if(pool.length<4){toast('Для игры нужно хотя бы 4 слова в словаре');return}
+  gameStop();
+  GAME={pool:shuffle(pool.slice()),score:0,lives:3,level:1,fall:0,round:0,current:null,choices:[],ended:false};
+  V={n:'game'};render();gameNext();
+}
+function gameNext(){
+  if(!GAME||GAME.ended)return;
+  if(GAME.pool.length<1)GAME.pool=shuffle(gamePool());
+  if(!GAME.pool.length){gameEnd();return}
+  const item=GAME.pool.pop();
+  const distractors=shuffle(gamePool().filter(x=>x.w.id!==item.w.id)).slice(0,3);
+  const choices=shuffle([item,...distractors]).map(x=>({id:x.w.id,text:String(x.w.tr||'').split('\n')[0].replace(/^\d+\.\s*/,'').slice(0,100)}));
+  GAME.current=item;GAME.choices=choices;GAME.fall=0;GAME.round++;
+  if(V.n==='game')renderGame();
+  if(gameTimer)clearInterval(gameTimer);
+  const speed=0.75+GAME.level*0.22;
+  gameTimer=setInterval(()=>{
+    if(!GAME||GAME.ended||V.n!=='game')return;
+    GAME.fall+=speed;
+    const el=$('#gameFall');
+    if(el)el.style.transform=`translate(-50%, ${GAME.fall}px)`;
+    if(GAME.fall>=190){gameMiss()}
+  },35);
+}
+function gameMiss(){
+  if(!GAME||GAME.ended)return;
+  GAME.lives--;
+  sfx('no');
+  if(GAME.lives<=0){gameEnd();return}
+  gameNext();
+}
+function gameChoose(id){
+  if(!GAME||GAME.ended||!GAME.current)return;
+  if(gameTimer){clearInterval(gameTimer);gameTimer=null}
+  if(id===GAME.current.w.id){
+    GAME.score++;GAME.level=1+Math.floor(GAME.score/5);sfx('found');
+  }else{
+    GAME.lives--;sfx('no');
+  }
+  if(GAME.lives<=0){gameEnd();return}
+  gameNext();
+}
+function gameEnd(){
+  if(!GAME)return;
+  if(gameTimer){clearInterval(gameTimer);gameTimer=null}
+  GAME.ended=true;
+  if(V.n==='game')renderGame();
+}
+function rGame(m){
+  if(!GAME){m.innerHTML='<div class="empty"><h1>Ловец слов</h1><button class="btn" data-act="game-start">Начать игру</button></div>';return}
+  renderGame();
+}
+function renderGame(){
+  const m=$('#main');if(!m||!GAME)return;
+  if(GAME.ended){
+    m.innerHTML=`<button class="ghost" data-act="game-exit">← На главную</button><div class="game-shell c"><h1>Игра окончена</h1><div class="stats"><div><b>${GAME.score}</b><span>очков</span></div><div><b>${GAME.level}</b><span>уровень</span></div><div><b>${GAME.lives}</b><span>жизни</span></div></div><button class="btn" data-act="game-start">Играть снова</button></div>`;
+    return;
+  }
+  const w=GAME.current&&GAME.current.w;
+  m.innerHTML=`<button class="ghost" data-act="game-exit">← Выйти</button><h1>Ловец слов</h1><p class="mu">Выбери правильный перевод, пока слово не упало. Каждые 5 правильных ответов скорость растёт.</p><div class="game-shell"><div class="game-hud"><span>Очки: ${GAME.score}</span><span>Уровень: ${GAME.level}</span><span>❤ ${GAME.lives}</span></div><div class="game-field"><div id="gameFall" class="game-fall">${esc(w?w.en:'')}</div></div><div class="game-answers">${GAME.choices.map(c=>`<button class="game-answer" data-act="game-answer" data-id="${esc(c.id)}">${esc(c.text)}</button>`).join('')}</div></div>`;
+}
+
 /* ---------- Упражнения ---------- */
 const short=t=>{let s=String(t||'').split('\n')[0].replace(/^\d+\.\s*/,'');s=s.replace(/^[^:]{1,18}:\s*/,'');return s.split(/[,;(]/)[0].trim()||String(t||'').trim()};
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
@@ -1232,6 +1355,9 @@ document.addEventListener('click',e=>{
     case 'new-mod':{const m={id:uid(),name:'Модуль '+(S.mods.length+1),words:[]};S.mods.push(m);save();sfx('add');go('mod',m.id);break}
     case 'del-word':{const M=mod(V.id),i=M.words.findIndex(w=>w.id===id);if(i<0)break;const w=M.words.splice(i,1)[0];save();sfx('no');render();toast('Слово удалено','Отменить',()=>{M.words.splice(Math.min(i,M.words.length),0,w);save();render();sfx('add')});break}
     case 'del-mod':if(!confirmDel){confirmDel=true;render();setTimeout(()=>{if(confirmDel){confirmDel=false;if(V.n==='mod')render()}},4000)}else{const M=mod(V.id);S.mods=S.mods.filter(x=>x!==M);if(S.last===V.id)S.last=null;save();sfx('no');go('home')}break;
+    case 'game-start':gameStart();break;
+    case 'game-exit':gameStop();go('home');break;
+    case 'game-answer':gameChoose(id);break;
     case 'study':startStudy(mod(V.id).words.map(w=>({m:mod(V.id),w})),{n:'mod',id:V.id},V.id);break;
     case 'study-review':startStudy(dueList(),{n:'review',id:'review'},'review');break;
     case 'resume':resumeSess(V.n==='review'?'review':V.id);break;
