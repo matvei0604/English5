@@ -164,7 +164,7 @@ details.paste{margin:14px 0}details summary{cursor:pointer;list-style:none;displ
 #vs{width:100%!important;max-width:none;border-radius:16px;padding:12px 36px 12px 16px}
 .prow #pm{max-width:none}
 .ivr select{box-shadow:2px 2px 0 var(--ink);border-color:var(--ink)}
-input,textarea,select{font-size:16px!important}
+input,textarea,select{font-size:16px!important;max-width:100%}
 .gi{font-size:17px!important}
 .cin{align-items:flex-end;gap:10px}
 .cin textarea{display:block;min-height:50px;line-height:1.4;padding:13px 18px;border-radius:25px;overflow-y:auto}
@@ -196,6 +196,76 @@ nav button{transition:background .2s,color .2s,border-color .2s,transform .14s}
 #rdf select{font-size:12px!important;max-width:108px;padding:6px 24px 6px 10px;border-radius:999px;border:1.5px solid var(--ink);background-color:var(--gl2);box-shadow:2px 2px 0 var(--ink)}
 .page.pick .st{cursor:pointer;background:rgba(255,61,139,.1);outline:1.5px dashed var(--ac);border-radius:6px}
 @media(max-width:480px){#rdf{max-width:96vw;gap:6px;padding:6px 8px}#rdf .btn,#rdf .ghost{padding:7px 10px;font-size:11px}#rdf select{max-width:82px}}
+
+/* Lexi mobile layout fixes */
+@media(max-width:600px){
+  .wrap{padding:0 12px calc(150px + env(safe-area-inset-bottom,0px))}
+  header{padding:16px 0 8px;align-items:flex-start}
+  .logo{font-size:30px}
+  nav{left:8px;right:8px;bottom:env(safe-area-inset-bottom,0px);width:auto;max-width:none;
+    display:flex;justify-content:space-between;gap:3px;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));
+    overflow-x:auto;overscroll-behavior-x:contain}
+  nav button{flex:1 0 auto;min-width:0;padding:10px 9px!important;font-size:11px!important;white-space:nowrap}
+  h1{font-size:25px!important;line-height:1.15}
+  h2{margin:22px 0 10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  .grid .card{min-width:0;overflow-wrap:anywhere;padding:14px;min-height:100px;font-size:15px}
+  .bar2{align-items:stretch;gap:10px}
+  .bar2>div{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .bar2>div>*{width:100%;min-width:0;white-space:normal;text-align:center;padding:11px 9px;font-size:12px}
+  .bar2>span{align-self:center}
+  .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .seg>*{min-width:0;white-space:normal;padding:11px 8px;text-align:center}
+  .row{gap:8px}
+  .row input{min-width:0}
+  .row .btn{width:100%}
+  .ivr{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,110px) 64px;gap:8px}
+  .ivr span{min-width:0;font-size:12px}
+  .ivr input{width:100%;min-width:0}
+  .ivr select{width:100%;min-width:0;padding:10px 6px}
+  #vs{max-width:none;width:100%!important}
+  #rdf{left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:none;
+    display:grid;grid-template-columns:1fr 1fr minmax(76px,.7fr) minmax(100px,1fr);gap:6px;max-width:none;padding:7px}
+  #rdf .btn,#rdf .ghost{min-width:0;width:100%;padding:9px 5px;font-size:11px;white-space:normal}
+  #rdf select{width:100%;max-width:none;min-width:0;font-size:11px!important;padding:8px 20px 8px 8px}
+  .page{font-size:17px;line-height:1.8;padding:16px}
+  .txt{padding:15px;font-size:15px;line-height:2.2;overflow-wrap:anywhere}
+  .w{padding:12px;gap:8px}
+  .w b{font-size:16px}
+  .side{gap:6px}
+  .stage{height:clamp(250px,48vh,340px)}
+  .acts{gap:8px}
+  .rb{padding:12px 8px;font-size:14px}
+  .cin{bottom:calc(82px + env(safe-area-inset-bottom,0px));}
+  .cin .ghost,.cin .btn{padding:0 12px;min-width:46px}
+  #toast{max-width:calc(100vw - 24px);white-space:normal;text-align:center;border-radius:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .stats{gap:8px}
+  .stats div{padding:11px 6px}
+  .stats b{font-size:25px}
+  .stats span{font-size:9px}
+  .lw{padding:14px}
+  .lwh{flex-wrap:wrap}
+  .lw .bar2>div{display:flex;flex-wrap:wrap}
+  .lw .bar2>div>*{flex:1 1 100%;width:auto}
+  .opts{gap:9px}
+  .opt{padding:13px 14px}
+  .bout,.row2{gap:7px}
+  .tk{padding:9px 12px;font-size:12px}
+}
+@media(max-width:360px){
+  .wrap{padding-left:10px;padding-right:10px}
+  nav button{font-size:10px!important;padding:9px 7px!important}
+  .grid{gap:12px 8px}
+  .grid .card{padding:12px;font-size:14px}
+  #rdf{grid-template-columns:1fr 1fr 76px 94px}
+}
+#audioStatus{position:fixed;z-index:9;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));
+  display:none;align-items:center;gap:10px;padding:10px 12px;background:var(--gl2);border:1.5px solid var(--ink);
+  border-radius:16px;box-shadow:3px 3px 0 var(--ink);font-size:12px}
+#audioStatus.on{display:flex}
+#audioStatus .ast{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#audioStatus button{border:1.5px solid var(--ink);border-radius:999px;background:var(--ac);color:var(--acx);padding:7px 11px;font:inherit;font-weight:700}
+@media(min-width:601px){#audioStatus{left:auto;right:18px;bottom:88px;max-width:360px}}
 </style>
 </head>
 <body>
@@ -203,7 +273,7 @@ nav button{transition:background .2s,color .2s,border-color .2s,transform .14s}
 <header><div class="logo">Lexi</div><button class="ghost" id="nz" data-act="noise">Коричневый шум</button><nav><button data-act="home" data-nav="home">Слова</button><button data-act="books" data-nav="books">Книги</button><button data-act="chat" data-nav="chat">ИИ-чат</button><button data-act="set" data-nav="set">Настройки</button></nav></header>
 <main id="main"></main>
 </div>
-<div id="toast"></div>
+<div id="toast"></div><div id="audioStatus" aria-live="polite"><span class="ast" id="audioStatusText">Прослушивание</span><button data-act="audio-pause" id="audioPause">Пауза</button><button data-act="audio-stop">Стоп</button></div>
 <script>
 let IV=[5,24,48,120,240,360].map(h=>h*36e5);
 const $=s=>document.querySelector(s);
@@ -222,7 +292,7 @@ let V=S.last&&mod(S.last)?{n:'mod',id:S.last}:{n:'home'},ST=null,confirmDel=fals
 
 /* ---------- Звуки ---------- */
 let AC=null;
-function getAC(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function getAC(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}catch(e){return null}}
 function tone(freq,start,dur,type='sine',vol=.12,slideTo=null){
   const C=getAC();if(!C)return;
   try{
@@ -268,14 +338,14 @@ function rMod(m){
     const all=[];S.mods.forEach(x=>x.words.forEach(w=>{if(w.due!=null)all.push({m:x,w})}));all.sort((a,b)=>a.w.due-b.w.due);
     const d=dueList().length;
     h+=`<h1> Повторение</h1><p class="mu">Системный модуль: сюда слова попадают сами по кривой запоминания. К повторению сейчас: <b>${d}</b> · всего в кривой: ${all.length}</p>
-    <div class="bar2"><div><button class="btn" data-act="study-review" ${d?'':'disabled'}>Повторять (${d})</button>${S.sess&&S.sess.review?`<button class="btn" data-act="resume">Продолжить (${S.sess.review.q.length})</button>`:''}<button class="btn alt" data-act="ex" ${all.length?'':'disabled'}>Упражняться</button><button class="btn alt" data-act="ws" ${all.length?'':'disabled'}>Филворд</button><button class="btn alt" data-act="tx" ${all.length?'':'disabled'}>Текст с пропусками</button></div></div>
+    <div class="bar2"><div><button class="btn" data-act="study-review" ${d?'':'disabled'}>Повторять (${d})</button><button class="btn alt" data-act="listen-review" ${all.length?'':'disabled'}>▶ Слушать повторение</button>${S.sess&&S.sess.review?`<button class="btn" data-act="resume">Продолжить (${S.sess.review.q.length})</button>`:''}<button class="btn alt" data-act="ex" ${all.length?'':'disabled'}>Упражняться</button><button class="btn alt" data-act="ws" ${all.length?'':'disabled'}>Филворд</button><button class="btn alt" data-act="tx" ${all.length?'':'disabled'}>Текст с пропусками</button></div></div>
     ${all.length?all.map(({m:x,w})=>wordRow(w,x.name,false)).join(''):'<div class="empty">Пока пусто. Свайпните слово вправо или влево в любом модуле, и оно попадёт сюда.</div>'}`;
   }else{
     h+=`<input class="title" id="mt" value="${esc(M.name)}" maxlength="60" aria-label="Название модуля">
     <form id="af" autocomplete="off"><div class="row"><input id="wi" placeholder="Новое слово или фраза…" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="ab" type="submit">Добавить</button></div>
     <input id="ti" placeholder="Свой перевод (необязательно: если заполнить, ИИ не используется)"></form>
     <details class="paste"><summary class="ghost">Быстрая вставка списка (без ИИ)</summary><p class="mu">По одному слову на строку: слово — перевод — пример. Разделитель: тире, | или Tab.</p><textarea id="qi" rows="7" placeholder="apple — яблоко — I eat an apple. — Я ем яблоко."></textarea><button class="btn" data-act="qadd" style="margin-top:12px">Добавить список</button></details>
-    <div class="bar2"><span class="mu">${M.words.length} слов</span><div>${S.sess&&S.sess[M.id]?`<button class="btn" data-act="resume">Продолжить (${S.sess[M.id].q.length})</button> `:''}<button class="btn" data-act="study" ${M.words.length?'':'disabled'}>Учить все</button> <button class="btn alt" data-act="ex" ${M.words.length?'':'disabled'}> Упражняться</button> <button class="btn alt" data-act="ws" ${M.words.length?'':'disabled'}>Филворд</button> <button class="btn alt" data-act="tx" ${M.words.length?'':'disabled'}>Текст с пропусками</button> <button class="ghost danger" data-act="del-mod">${confirmDel?'Точно удалить?':'Удалить модуль'}</button></div></div>
+    <div class="bar2"><span class="mu">${M.words.length} слов</span><div>${S.sess&&S.sess[M.id]?`<button class="btn" data-act="resume">Продолжить (${S.sess[M.id].q.length})</button> `:''}<button class="btn" data-act="study" ${M.words.length?'':'disabled'}>Учить все</button><button class="btn alt" data-act="listen-module" ${M.words.length?'':'disabled'}>▶ Слушать модуль</button> <button class="btn alt" data-act="ex" ${M.words.length?'':'disabled'}> Упражняться</button> <button class="btn alt" data-act="ws" ${M.words.length?'':'disabled'}>Филворд</button> <button class="btn alt" data-act="tx" ${M.words.length?'':'disabled'}>Текст с пропусками</button> <button class="ghost danger" data-act="del-mod">${confirmDel?'Точно удалить?':'Удалить модуль'}</button></div></div>
     ${M.words.length?M.words.map(w=>wordRow(w,'',true)).join(''):'<div class="empty">В модуле пока нет слов. Введите первое выше.</div>'}`;
   }
   m.innerHTML=h;
@@ -288,7 +358,7 @@ function wordRow(w,modName,del){
 /* ---------- ИИ ---------- */
 let SM=null;
 async function sm(){if(SM)return SM;try{if(window.claude)SM=await claude.use('sample')}catch(e){}if(!SM)SM=apiSample();return SM}
-const errMsg=e=>e&&e.code==='not_granted'?'Нет разрешения на использование ИИ':e&&e.code==='rate_limited'?'Слишком много запросов, подождите минуту':(e&&e.message)||'неизвестная ошибка';
+const errMsg=e=>e&&e.code==='not_granted'?'Нет разрешения на использование ИИ':e&&e.code==='rate_limited'?(e.message||'Сервер временно ограничил частоту запросов. Подождите и повторите попытку.'):(e&&e.message)||'неизвестная ошибка';
 async function translate(en){
   const s=await sm();if(!s)throw new Error('ИИ недоступен: проверьте настройки Worker');
   const r=await s.json(`Ты англо-русский словарь. Слово или фраза: «${en}». Дай все основные значения (обычно 2–5, без редких и устаревших). Для каждого значения укажи перевод и отдельный короткий естественный пример на английском с переводом на русский. Верни ТОЛЬКО JSON: {"ph":"транскрипция","items":[{"tr":"краткое значение на русском","ex":"English example. — Русский перевод."}]}`,{modelTier:'quick',maxTokens:1400});
@@ -527,7 +597,7 @@ function noise(){
 }
 /* ---------- Настройки ---------- */
 const DIV=[5,24,48,120,240,360];
-S.cfg=Object.assign({iv:DIV.slice(),ac:null,th:'auto',lvl:'B1',rate:.9,voice:''},S.cfg||{});
+S.cfg=Object.assign({iv:DIV.slice(),ac:null,th:'auto',lvl:'B1',rate:.9,voice:'',music:'cathedral'},S.cfg||{});
 function applyCfg(){
   const c=S.cfg,r=document.documentElement;
   IV=c.iv.map(h=>h*36e5);
@@ -540,7 +610,8 @@ function rSet(m){
   const c=S.cfg,P=[['Розовый',null],['Красный','#e5484d'],['Оранжевый','#f07a2a'],['Жёлтый','#e8b923'],['Зелёный','#3f9b6b'],['Бирюзовый','#1f9aa8'],['Синий','#3b6fd8'],['Фиолетовый','#8a5cf0']];
   m.innerHTML=`<h1>Настройки</h1>
   <h2>Уровень слов на главной</h2><div class="seg">${['B1','B2','C1','C2'].map(k=>`<button class="ghost ${(c.lvl||'B1')===k?'on':''}" data-act="lvl" data-id="${k}">${k}</button>`).join('')}</div>
-  <h2>Голос чтения книг</h2><select id="vs" class="ivu"><option value="">Авто: мужской, уютный</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${c.voice===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>
+  <h2>Музыка для чтения</h2><select id="musicSetting" class="ivu" style="width:100%;max-width:none">${MUSIC_STYLES.map(x=>`<option value="${x.id}" ${(c.music||'cathedral')===x.id?'selected':''}>${x.name}</option>`).join('')}</select><p class="mu">4 атмосферных варианта в стиле dark fantasy. Музыка генерируется браузером. На iPhone воспроизведение при заблокированном экране зависит от версии iOS и режима Safari.</p>
+   <p class="mu">Важно: встроенная озвучка браузера (Speech Synthesis) на iPhone может останавливаться при блокировке экрана. Для гарантированного фонового чтения нужен отдельный TTS-сервис, который возвращает аудиофайлы.</p><h2>Голос чтения книг</h2><select id="vs" class="ivu"><option value="">Авто: мужской, уютный</option>${(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${c.voice===v.name?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>
   <h2>Синхронизация устройств</h2><p class="mu" id="sy">${SYT[SYNC]}</p><input id="syid" placeholder="Код синхронизации" value="${esc(SYNC_ID())}" style="margin-bottom:10px"><div class="seg"><button class="ghost" data-act="sysave">Сохранить код</button><button class="ghost" data-act="sync">Синхронизировать сейчас</button></div>
   <h2>Резервная копия</h2><p class="mu">Перенос данных между устройствами файлом.</p><div class="seg"><button class="ghost" data-act="exp">Скачать копию</button><label class="ghost" style="cursor:pointer">Загрузить копию<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
   <h2>Тема</h2><div class="seg">${[['auto','Как в системе'],['light','Светлая'],['dark','Тёмная']].map(([k,t])=>`<button class="ghost ${c.th===k?'on':''}" data-act="th" data-id="${k}">${t}</button>`).join('')}</div>
@@ -549,7 +620,7 @@ function rSet(m){
   ${c.iv.map((h,i)=>{const d=h>=24&&h%24===0;return `<div class="ivr"><span>${i+1}-е повторение</span><input type="number" min="0.1" step="any" class="ivn" value="${d?h/24:h}"><select class="ivu"><option value="1" ${d?'':'selected'}>ч</option><option value="24" ${d?'selected':''}>дн</option></select></div>`}).join('')}
   <div class="bar2"><button class="btn" data-act="ivs">Сохранить</button><button class="ghost" data-act="ivr">Сбросить</button></div>`;
   $('#cc').oninput=e=>{c.ac=e.target.value;applyCfg();save()};
-  $('#vs').onchange=e=>{c.voice=e.target.value;save()};
+  $('#vs').onchange=e=>{c.voice=e.target.value;save()};const mus=$('#musicSetting');if(mus)mus.onchange=e=>{c.music=e.target.value;save()};
 }
 /* ---------- Книги ---------- */
 S.books=S.books||[];
@@ -587,8 +658,8 @@ function rRead(m){
     const inner=x.replace(/([A-Za-z]+(?:['’-][A-Za-z]+)*)|([^A-Za-z]+)/g,(a,w,o)=>w?`<span class="wd${known.has(w.toLowerCase())?' kn':''}">${w}</span>`:esc(o));
     return `<span class="st" data-si="${idx}">${inner}</span>`;
   }).join('')+'</p>').join('');
-  m.innerHTML=`<div class="top"><button class="ghost" data-act="books">← Книги</button><span class="mu" style="flex:1;text-align:right">${esc(b.title)}</span></div><div class="pbar"><i style="width:${pct(b)}%"></i></div><small>Прочитано ${pct(b)}% · нажмите слово для перевода · «▶ С места» → нажмите предложение</small><div class="page">${html}</div>
-  <div id="rdf"><button class="btn" id="rdb" data-act="rd">Слушать</button><button class="ghost" id="rdpick" data-act="rdpick">▶ С места</button><select id="rds" class="ivu">${[.8,.9,1,1.1].map(x=>`<option value="${x}" ${(S.cfg.rate||.9)==x?'selected':''}>скорость ${x}</option>`).join('')}</select></div>
+  m.innerHTML=`<div class="top"><button class="ghost" data-act="books">← Книги</button><span class="mu" style="flex:1;text-align:right">${esc(b.title)}</span></div><div class="pbar"><i style="width:${pct(b)}%"></i></div><small>Прочитано ${pct(b)}% · нажмите слово для перевода · «▶ С места» → нажмите предложение. На iPhone фоновое чтение зависит от ограничений iOS.</small><div class="page">${html}</div>
+  <div id="rdf"><button class="btn" id="rdb" data-act="rd">Слушать</button><button class="ghost" id="rdpick" data-act="rdpick">▶ С места</button><select id="rds" class="ivu">${[.8,.9,1,1.1].map(x=>`<option value="${x}" ${(S.cfg.rate||.9)==x?'selected':''}>скорость ${x}</option>`).join('')}</select><select id="musicStyle" aria-label="Музыка для чтения">${MUSIC_STYLES.map(x=>`<option value="${x.id}" ${((S.cfg.music||'cathedral')===x.id)?'selected':''}>${x.name}</option>`).join('')}</select></div>
   <div class="bar2"><button class="ghost" data-act="pp" ${b.p?'':'disabled'}>← Назад</button><span>стр. <input id="pn" type="number" min="1" max="${b.n}" value="${b.p+1}" style="width:84px;display:inline-block;padding:8px"> из ${b.n}</span><button class="btn" data-act="pn" ${b.p<b.n-1?'':'disabled'}>Вперёд →</button></div>`;
   updRd();
 }
@@ -635,6 +706,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',async e=>{
   if(e.target.id==='bf'){const f=e.target.files[0];e.target.value='';if(f)addBook(f.name.replace(/\.[^.]+$/,''),await f.text())}
   if(e.target.id==='rds'){S.cfg.rate=+e.target.value;if(RD)RD.rate=S.cfg.rate;save()}
+  if(e.target.id==='musicStyle'){S.cfg.music=e.target.value;save();if(MU)music(true)}
   if(e.target.id==='pn'){const b=S.books.find(x=>x.id===V.id);if(b){b.p=Math.max(0,Math.min(b.n-1,(parseInt(e.target.value)||1)-1));save();closePop();render();window.scrollTo(0,0)}}
 });
 document.addEventListener('keydown',e=>{if(V.n==='read'&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='ArrowRight')bkPage(1);else if(e.key==='ArrowLeft')bkPage(-1)}});
@@ -684,7 +756,16 @@ async function syncNow(silent){
 }
 function syncSoon(){if(SYNC==='load'||syncing)return;clearTimeout(sy);sy=setTimeout(()=>{pushSync()},2500)}
 document.addEventListener('input',e=>{if(e.target.id==='ci'){e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,140)+'px'}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(true)});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){
+    syncNow(true);
+    if(MU&&MU.ctx&&MU.ctx.state==='suspended')MU.ctx.resume().catch(()=>{});
+    if(WORDQ&&!WORDQ.paused&&speechSynthesis.paused)try{speechSynthesis.resume()}catch(e){}
+  }
+});
+if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){
+  speechSynthesis.onvoiceschanged=()=>{if(V.n==='set')render()};
+}
 /* ---------- Повторение как модуль и сохранение сессии ---------- */
 function revMod(){
   S.rv=S.rv||{used:[],titles:[]};
@@ -704,6 +785,12 @@ function resumeSess(k){
 }
 /* ---------- Чтение вслух, музыка, слово уровня ---------- */
 let RD=null,MU=null,RDPICK=false;
+const MUSIC_STYLES=[
+  {id:'cathedral',name:'Ashen Cathedral',scale:[0,3,7,10],chords:[[38,45,50],[41,48,53],[34,41,46],[36,43,48]],wave:'triangle',bass:'sine',tempo:8500,filter:1000},
+  {id:'ruins',name:'Moonlit Ruins',scale:[0,2,5,7,9],chords:[[45,52,57],[41,48,53],[38,45,50],[43,50,55]],wave:'sine',bass:'triangle',tempo:6800,filter:1500},
+  {id:'forest',name:'Enchanted Forest',scale:[0,2,3,7,10],chords:[[43,50,55],[46,53,58],[41,48,53],[38,45,50]],wave:'sine',bass:'sine',tempo:7400,filter:2100},
+  {id:'abyss',name:'The Hollow Abyss',scale:[0,1,5,7,8],chords:[[34,41,46],[35,42,47],[38,45,50],[33,40,45]],wave:'sawtooth',bass:'sine',tempo:9200,filter:620}
+];
 function saveRdPos(){
   if(!RD||!RD.bookId)return;
   const b=S.books.find(x=>x.id===RD.bookId);if(!b)return;
@@ -721,6 +808,58 @@ function rdVoice(){
 }
 function rdPauseForPop(){
   if(RD&&RD.on&&!RD.popPaused){RD.popPaused=true;RD.t++;try{speechSynthesis.cancel()}catch(e){}}
+}
+function setMediaSession(title,artist,kind){
+  try{
+    if(!('mediaSession' in navigator))return;
+    if('MediaMetadata' in window)navigator.mediaSession.metadata=new MediaMetadata({title,artist,album:'Lexi · Dark Fantasy'});
+    navigator.mediaSession.playbackState='playing';
+    navigator.mediaSession.setActionHandler('play',()=>{if(kind==='book'&&RD){RD.on=true;rdSay()}else if(WORDQ){speechSynthesis.resume();WORDQ.paused=false;updateAudioBar()}});
+    navigator.mediaSession.setActionHandler('pause',()=>{if(kind==='book'&&RD){RD.on=false;speechSynthesis.pause();updRd()}else if(WORDQ){speechSynthesis.pause();WORDQ.paused=true;updateAudioBar()}});
+    navigator.mediaSession.setActionHandler('stop',()=>{if(kind==='book')rdStop();else stopWordListen()});
+    navigator.mediaSession.setActionHandler('nexttrack',()=>{if(WORDQ){WORDQ.i++;speechSynthesis.cancel();playWordListenItem()}});
+  }catch(e){}
+}
+function updateAudioBar(){
+  const el=$('#audioStatus'),tx=$('#audioStatusText'),pb=$('#audioPause');
+  if(!el)return;
+  if(!WORDQ){el.classList.remove('on');return}
+  el.classList.add('on');if(tx)tx.textContent=WORDQ.paused?'Пауза · '+WORDQ.label:'Слушаю · '+WORDQ.label;
+  if(pb)pb.textContent=WORDQ.paused?'Продолжить':'Пауза';
+}
+let WORDQ=null;
+function stopWordListen(){
+  WORDQ=null;try{speechSynthesis.cancel()}catch(e){}
+  updateAudioBar();try{if(navigator.mediaSession)navigator.mediaSession.playbackState='none'}catch(e){}
+}
+function startWordListen(key){
+  let list=[];
+  if(key==='review')list= S.mods.flatMap(m=>m.words.filter(w=>w.due!=null).map(w=>({m,w})));
+  else {const m=mod(key);if(m)list=m.words.map(w=>({m,w}))}
+  if(!list.length){toast('В этом списке пока нет слов');return}
+  if(!window.speechSynthesis){toast('Озвучка не поддерживается в этом браузере');return}
+  speechSynthesis.cancel();
+  WORDQ={list,i:0,phase:0,paused:false,label:key==='review'?'Повторение':(mod(key)||{}).name||'Модуль'};
+  updateAudioBar();playWordListenItem();
+}
+function playWordListenItem(){
+  if(!WORDQ)return;
+  if(WORDQ.i>=WORDQ.list.length){toast('Прослушивание завершено');stopWordListen();return}
+  const w=WORDQ.list[WORDQ.i].w,txt=WORDQ.phase===0?w.en:w.tr;
+  const u=new SpeechSynthesisUtterance(txt);
+  const v=WORDQ.phase===0?pickVoice():speechSynthesis.getVoices().find(x=>/^ru[-_]/i.test(x.lang));
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=WORDQ.phase===0?(S.acc==='GB'?'en-GB':'en-US'):'ru-RU';
+  u.rate=WORDQ.phase===0?.88:1;
+  setMediaSession(w.en+' · '+(WORDQ.phase===0?'English':'перевод'),WORDQ.label,'words');
+  u.onend=()=>{if(!WORDQ||WORDQ.paused)return;if(WORDQ.phase===0){WORDQ.phase=1;setTimeout(playWordListenItem,350)}else{WORDQ.phase=0;WORDQ.i++;setTimeout(playWordListenItem,500)}};
+  u.onerror=()=>{if(WORDQ&&!WORDQ.paused){WORDQ.i++;WORDQ.phase=0;playWordListenItem()}};
+  try{speechSynthesis.speak(u)}catch(e){toast('Не удалось запустить озвучку')}
+  updateAudioBar();
+}
+function toggleWordListen(){
+  if(!WORDQ)return;
+  if(WORDQ.paused){WORDQ.paused=false;speechSynthesis.resume();updateAudioBar()}
+  else{WORDQ.paused=true;speechSynthesis.pause();updateAudioBar()}
 }
 function rdSay(){
   if(!RD||!RD.on||RD.popPaused)return;
@@ -742,16 +881,14 @@ function rdSay(){
   S.rdPos=S.rdPos||{};S.rdPos[b.id+':'+b.p]=RD.i;
   try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}
   document.querySelectorAll('.st.rd').forEach(x=>x.classList.remove('rd'));
-  const e=el[RD.i],my=++RD.t;
-  e.classList.add('rd');
+  const e=el[RD.i],my=++RD.t;e.classList.add('rd');
   const rect=e.getBoundingClientRect();
-  if(rect.bottom>innerHeight-150||rect.top<50){
-    const targetY=window.scrollY+rect.top-innerHeight*0.34;
-    window.scrollTo({top:Math.max(0,targetY),behavior:'smooth'});
-  }
+  if(rect.bottom>innerHeight-150||rect.top<50){const targetY=window.scrollY+rect.top-innerHeight*0.34;window.scrollTo({top:Math.max(0,targetY),behavior:'smooth'})}
   const u=new SpeechSynthesisUtterance(e.textContent.trim()),v=rdVoice();
   if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=RD.rate;u.pitch=.85;
+  setMediaSession(b.title+' · чтение','Lexi Books','book');
   u.onend=()=>{if(RD&&RD.on&&my===RD.t&&!RD.popPaused){RD.i++;rdSay()}};
+  u.onerror=()=>{if(RD&&RD.on&&my===RD.t){RD.i++;rdSay()}};
   speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 function rdStop(){
@@ -760,10 +897,12 @@ function rdStop(){
   try{speechSynthesis.cancel()}catch(e){}
   document.querySelectorAll('.st.rd').forEach(x=>x.classList.remove('rd'));
   const pg=document.querySelector('.page');if(pg)pg.classList.remove('pick');
+  try{if(navigator.mediaSession)navigator.mediaSession.playbackState='none'}catch(e){}
   updRd();
 }
 function startRdFrom(si){
   if(V.n!=='read')return;
+  if(WORDQ)stopWordListen();
   const b=S.books.find(x=>x.id===V.id);if(!b)return;
   const els=document.querySelectorAll('.st');if(!els.length)return;
   if(!(si>=0&&si<els.length))si=0;
@@ -773,6 +912,7 @@ function startRdFrom(si){
   updRd();rdSay();
 }
 function rdToggle(){
+  if(WORDQ)stopWordListen();
   if(RD&&RD.on){saveRdPos();rdStop();return}
   if(!window.speechSynthesis){toast('Озвучка не поддерживается');return}
   const b=S.books.find(x=>x.id===V.id);if(!b)return;
@@ -790,38 +930,88 @@ function updRd(){
   const n=$('#nz');if(!n)return;const r=V.n==='read';
   n.dataset.act=r?'music':'noise';n.textContent=r?(MU?'Музыка: вкл.':'Dark fantasy музыка'):(NZ?'Шум: вкл.':'Коричневый шум');n.classList.toggle('on',r?!!MU:!!NZ);
 }
-function music(){
-  if(MU){MU.ts.forEach(clearTimeout);clearInterval(MU.iv);try{MU.ctx.close()}catch(e){}MU=null;updRd();return}
+function music(changeStyle=false){
+  if(MU&&!changeStyle){try{MU.oscs.forEach(o=>{try{o.stop()}catch(e){}});MU.ctx.close()}catch(e){}MU=null;updRd();return}
+  if(MU){clearInterval(MU.iv);try{MU.oscs.forEach(o=>{try{o.stop()}catch(e){}});MU.ctx.close()}catch(e){}MU=null}
   try{
-    const C=new (window.AudioContext||window.webkitAudioContext)(),out=C.createGain();out.gain.value=.5;
-    const len=C.sampleRate*3.5,ib=C.createBuffer(2,len,C.sampleRate);
-    for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}
-    const cv=C.createConvolver(),wet=C.createGain(),bus=C.createGain();cv.buffer=ib;wet.gain.value=.7;cv.connect(wet);wet.connect(out);out.connect(C.destination);bus.connect(out);bus.connect(cv);
-    const f=n=>440*Math.pow(2,(n-69)/12);
-    const toneM=(n,t,dur,type,vol,att,lp)=>{const o=C.createOscillator(),g=C.createGain(),fl=C.createBiquadFilter();o.type=type;o.frequency.value=f(n);o.detune.value=(Math.random()-.5)*12;fl.type='lowpass';fl.frequency.value=lp;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(fl);fl.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.1)};
-    [38,45].forEach(n=>{const o=C.createOscillator(),g=C.createGain(),fl=C.createBiquadFilter();o.type='sawtooth';o.frequency.value=f(n);fl.type='lowpass';fl.frequency.value=240;g.gain.value=.06;o.connect(fl);fl.connect(g);g.connect(bus);o.start()});
-    const P=[[50,53,57],[46,50,53],[43,46,50],[45,50,53]],sc=[62,64,65,67,69,70,72,74,76,77];let k=0;
-    const chord=()=>{const t=C.currentTime+.1;P[k++%4].forEach(n=>toneM(n,t,9,'triangle',.05,3,900))};
-    chord();MU={ctx:C,ts:[],iv:setInterval(chord,8000)};
-    const pl=()=>{if(!MU)return;toneM(sc[Math.floor(Math.random()*sc.length)]-(Math.random()<.3?12:0),C.currentTime+.05,3.5,'sine',.07,.01,3000);MU.ts.push(setTimeout(pl,1800+Math.random()*3500))};pl();
+    const C=new (window.AudioContext||window.webkitAudioContext)();
+    const resume=C.resume?C.resume():Promise.resolve();
+    const out=C.createGain();out.gain.value=.38;out.connect(C.destination);
+    const style=MUSIC_STYLES.find(x=>x.id===(S.cfg.music||'cathedral'))||MUSIC_STYLES[0];
+    const f=n=>440*Math.pow(2,(n-69)/12),oscs=[];
+    const filter=C.createBiquadFilter();filter.type='lowpass';filter.frequency.value=style.filter;
+    const master=C.createGain();master.gain.value=.75;filter.connect(master);master.connect(out);
+    const make=(n,t,dur,wave,vol,cutoff)=>{
+      const o=C.createOscillator(),g=C.createGain(),fl=C.createBiquadFilter();
+      o.type=wave;o.frequency.value=f(n);o.detune.value=(Math.random()-.5)*7;
+      fl.type='lowpass';fl.frequency.value=cutoff||style.filter;
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(2,dur*.3));
+      g.gain.setTargetAtTime(.0001,t+dur*.72,Math.max(.3,dur*.12));
+      o.connect(fl);fl.connect(g);g.connect(filter);o.start(t);o.stop(t+dur+1);oscs.push(o);
+    };
+    // sustained low drones
+    style.chords[0].slice(0,2).forEach((n,i)=>make(n-12,C.currentTime,36,style.bass,.045,260+i*80));
+    let chordIndex=0;
+    const chord=()=>{
+      if(!MU)return;
+      const now=C.currentTime+.08,notes=style.chords[chordIndex++%style.chords.length];
+      notes.forEach((n,i)=>make(n,now,8.4,style.wave,.027,style.filter));
+      // A soft, slowly moving upper voice keeps each ambience distinct.
+      const degree=style.scale[Math.floor(Math.random()*style.scale.length)];
+      const root=notes[0]+12+degree;
+      make(root,now,5.8,'sine',.035,style.filter*1.4);
+    };
+    chord();
+    const iv=setInterval(chord,style.tempo);
+    MU={ctx:C,oscs,iv,style:style.id};
+    Promise.resolve(resume).catch(()=>toast('Нажмите ещё раз, чтобы разрешить звук на iPhone'));
   }catch(e){toast('Звук не поддерживается в этом браузере')}
   updRd();
 }
 let LW=(()=>{try{return JSON.parse(localStorage.getItem('lexi_lw'))}catch(e){return null}})()||{lvl:'B1',items:[],cur:null,seen:[]};
 const lwSave=()=>{try{localStorage.setItem('lexi_lw',JSON.stringify({lvl:LW.lvl,items:LW.items,cur:LW.cur,seen:LW.seen.slice(-80)}))}catch(e){}};
 async function nextLW(){
-  if(LW.load)return;const lv=S.cfg.lvl||'B1';
+  if(LW.load)return;
+  const lv=S.cfg.lvl||'B1';
   if(LW.lvl!==lv)LW={lvl:lv,items:[],cur:null,seen:[]};
   if(!LW.items.length){
     LW.load=true;if(V.n==='home')render();
     try{
       const s=await sm();if(!s)throw new Error('ИИ недоступен');
-      const r=await s.json(`Выбери 15 единиц лексики уровня ${lv}: слова, фразовые глаголы, коллокации, идиомы. Не повторяй: ${LW.seen.slice(-30).join(', ')||'ничего'}. Для каждой: 1–3 основных перевода. Верни ТОЛЬКО JSON-массив [{"t":"единица","k":"слово|фразовый глагол|фраза|коллокация|идиома","tr":"1–3 основных перевода через запятую","ex":"пример — перевод"}]`,{modelTier:'quick',maxTokens:1300,cache:false});
-      LW.items=(Array.isArray(r)?r:r&&r.items||[]).filter(x=>x&&x.t&&x.tr);
+      const already=S.mods.flatMap(m=>m.words.map(w=>w.en.toLowerCase()));
+      const avoid=[...(LW.seen||[]),...already].slice(-500);
+      const r=await s.json(`Сгенерируй РОВНО 24 РАЗНЫЕ английские лексические единицы уровня ${lv}. ВАЖНО: база должна состоять ПРЕИМУЩЕСТВЕННО ИЗ ОБЫЧНЫХ ОТДЕЛЬНЫХ СЛОВ, а не идиом и фразовых глаголов.
+СТРОГОЕ РАСПРЕДЕЛЕНИЕ:
+- 16 обычных отдельных слов (одно слово, не фраза): полезная повседневная и более продвинутая лексика, существительные, глаголы, прилагательные и наречия.
+- 4 фразовых глагола.
+- 2 устойчивые коллокации.
+- 2 идиомы.
+Для каждого элемента укажи t (английская единица), k (строго одно из: слово, фразовый глагол, коллокация, идиома), tr (короткий точный перевод на русский), ex (естественный короткий пример на английском и его перевод на русский).
+Обычные слова должны быть конкретными и полезными, не слишком простыми: например, household, reluctant, overlook, sturdy, bargain, narrow, retrieve, awkward. Не используй эти примеры буквально, придумай новые.
+Не давай повторов, вариантов одного корня или слишком общих слов. Не выдумывай слова.
+Исключи все эти уже использованные единицы: ${avoid.join(', ')||'нет'}.
+Перемешай порядок категорий в ответе. Верни только JSON-массив объектов с полями t,k,tr,ex.`,{modelTier:'quick',maxTokens:1300,cache:false});
+      const arr=(Array.isArray(r)?r:r&&r.items||[]);
+      const seenNow=new Set(avoid.map(x=>String(x).toLowerCase()));
+      const clean=[];
+      for(const x of arr){
+        if(!x||!x.t||!x.tr)continue;
+        const word=String(x.t).trim(),key=word.toLowerCase();
+        if(!word||seenNow.has(key))continue;
+        const kind=String(x.k||'').toLowerCase();
+        const single=/^[a-z]+(?:['-][a-z]+)?$/i.test(word);
+        const k=single?'слово':(/фраз|phrasal/i.test(kind)?'фразовый глагол':(/идиом|idiom/i.test(kind)?'идиома':'коллокация'));
+        clean.push({t:word,k,tr:String(x.tr).trim(),ex:String(x.ex||'').trim()});
+        seenNow.add(key);
+      }
+      const ordinary=clean.filter(x=>x.k==='слово'),other=clean.filter(x=>x.k!=='слово');
+      // Keep ordinary vocabulary dominant even if the model mislabels categories.
+      LW.items=shuffle(ordinary.slice(0,20).concat(other.slice(0,8))).slice(0,24);
+      if(!LW.items.length)throw new Error('ИИ не вернул подходящие слова. Попробуйте ещё раз.');
     }catch(e){LW.load=false;toast(errMsg(e));if(V.n==='home')render();return}
     LW.load=false;
   }
-  if(LW.items.length){LW.cur=LW.items.splice(Math.floor(Math.random()*LW.items.length),1)[0];LW.seen.push(LW.cur.t)}
+  if(LW.items.length){LW.cur=LW.items.splice(Math.floor(Math.random()*LW.items.length),1)[0];LW.seen=(LW.seen||[]).concat(LW.cur.t).slice(-500)}
   lwSave();if(V.n==='home')render();
 }
 function addLW(){
@@ -835,9 +1025,28 @@ function addLW(){
 const PROXY_URL='https://deepseekpoxy.matveipavlovich0604.workers.dev';
 const MODELS={quick:'deepseek-chat',default:'deepseek-chat'};
 const getKey=()=>{try{return localStorage.getItem('lexi_key')||''}catch(e){return ''}};
+let API_CHAIN=Promise.resolve(),API_COOLDOWN=0;
+const waitMs=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function apiFetch(url,options){
+  const run=async()=>{
+    const wait=Math.max(0,API_COOLDOWN-Date.now());
+    if(wait)await waitMs(wait);
+    const response=await fetch(url,options);
+    if(response.status===429){
+      const ra=Number(response.headers.get('retry-after'))||30;
+      API_COOLDOWN=Math.max(API_COOLDOWN,Date.now()+Math.min(120,Math.max(10,ra))*1000);
+      const err=new Error('Сервер ИИ временно ограничил частоту запросов (HTTP 429). Подождите '+Math.ceil((API_COOLDOWN-Date.now())/1000)+' сек. и попробуйте снова.');
+      err.code='rate_limited';throw err;
+    }
+    return response;
+  };
+  const task=API_CHAIN.then(run,run);
+  API_CHAIN=task.catch(()=>{});
+  return task;
+}
 function apiSample(){
   async function callJson(body){
-    const r=await fetch(PROXY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const r=await apiFetch(PROXY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
     const raw=await r.text();
     if(!raw.trim())throw new Error('Пустой ответ сервера ('+r.status+')');
     let j;try{j=JSON.parse(raw)}catch(e){throw new Error('Некорректный JSON от сервера: '+raw.slice(0,120))}
@@ -845,7 +1054,7 @@ function apiSample(){
     return j;
   }
   async function callStream(body,onText){
-    const r=await fetch(PROXY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
+    const r=await apiFetch(PROXY_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
     if(!r.ok){
       const raw=await r.text();let msg='Ошибка '+r.status;
       try{const j=JSON.parse(raw);msg=(j.error&&(j.error.message||j.error))||j.message||msg}catch(_){if(raw)msg+=': '+raw.slice(0,120)}
@@ -932,12 +1141,8 @@ function apiSample(){
       if(!t)throw new Error('Пустой ответ ИИ');
       return JSON.parse(m?m[0]:t);
     };
-    try{return await run(o.maxTokens||1800)}
-    catch(e){
-      if(e instanceof SyntaxError||/JSON|Unexpected end/i.test(String(e&&e.message||e)))
-        return await run(Math.min(3500,(o.maxTokens||1800)*2));
-      throw e;
-    }
+    // Не повторяем запрос с увеличенным лимитом токенов: сохраняем заданный maxTokens.
+    return await run(o.maxTokens||1800);
   };
   s.limits=async()=>({images:true});
   return s;
@@ -1042,6 +1247,10 @@ document.addEventListener('click',e=>{
     case 'smart':S.cfg.smart=!S.cfg.smart;save();render();break;
     case 'exp':exportData();break;
     case 'music':music();break;
+    case 'listen-module':startWordListen(V.id);break;
+    case 'listen-review':startWordListen('review');break;
+    case 'audio-pause':toggleWordListen();break;
+    case 'audio-stop':stopWordListen();break;
     case 'rd':rdToggle();break;
     case 'rdpick':{if(V.n!=='read')break;RDPICK=!RDPICK;const pg=document.querySelector('.page');if(pg)pg.classList.toggle('pick',RDPICK);updRd();if(RDPICK)toast('Нажмите на предложение, с которого начать');break}
     case 'nextw':nextLW();break;
