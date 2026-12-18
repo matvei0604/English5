@@ -318,6 +318,22 @@ nav button{transition:background .2s,color .2s,border-color .2s,transform .14s}
 body.boss-mode{background:#11131a!important;color:#f7e8e8!important}body.boss-mode #main{color:#f7e8e8}.game-boss{background:#15151d!important;color:#f7e8e8!important;border-color:#8b2635!important}
 .game-boss h1,.game-boss .game-hud{color:#ffd4dc}
 @media(max-width:600px){.src-modal{padding:10px}.src-box{max-height:86vh}.inline-ai textarea{font-size:16px}}
+
+/* Lexi refinement: clearer Russian-to-English cards and story-driven game */
+.big.ru-front{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:clamp(22px,5.5vw,34px);font-weight:650;letter-spacing:0;line-height:1.28;word-break:normal;overflow-wrap:anywhere}
+.game-shell{position:relative;overflow:hidden}
+.game-shell:before{content:'⚡';position:absolute;right:14px;top:48px;font-size:54px;opacity:.10;transform:rotate(12deg);pointer-events:none;animation:lexiLightning 3.8s infinite}
+.game-shell:after{content:'✦  ·  ⚡  ·  ✦';display:block;text-align:center;color:var(--or);font-size:19px;letter-spacing:9px;opacity:.8;margin:8px 0;animation:lexiSpark 2.4s ease-in-out infinite}
+.game-story{padding:10px 12px;margin:10px 0;border:1px dashed var(--ink);border-radius:12px;background:var(--gl2);font-weight:700;text-align:center;line-height:1.5}
+.game-module-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:12px 0}
+.game-module-list label{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--ink);border-radius:12px;background:var(--gl2);font-size:14px}
+.game-module-list input{width:18px;height:18px;accent-color:var(--or)}
+.game-countdown{font-size:24px;font-weight:900;text-align:center;color:var(--or);padding:8px;animation:lexiPulse 1s infinite}
+.game-boss{box-shadow:0 0 0 2px var(--or),0 0 24px rgba(245,135,59,.22),4px 4px 0 var(--ink)}
+@keyframes lexiLightning{0%,88%,100%{opacity:.08;filter:brightness(1)}90%{opacity:.8;filter:brightness(2)}93%{opacity:.15}96%{opacity:.65}}
+@keyframes lexiSpark{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+@keyframes lexiPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.72}}
+.en-answer{font-size:clamp(28px,7.4vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}.card-ex{white-space:pre-line;max-height:34%;overflow:auto}
 </style>
 </head>
 <body>
@@ -336,10 +352,26 @@ const save=()=>{S.ts=Date.now();try{localStorage.setItem('lexi_v1',JSON.stringif
 const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
 const mod=id=>id==='review'?revMod():S.mods.find(m=>m.id===id);
 const isDue=w=>w.due!=null&&w.due<=Date.now();
-const dueList=()=>{const r=[];S.mods.forEach(m=>m.words.forEach(w=>{if(isDue(w))r.push({m,w})}));return r.sort((a,b)=>a.w.due-b.w.due)};
+S.reviewWords=Array.isArray(S.reviewWords)?S.reviewWords:[];
+if(!S.reviewMigrated){
+  S.mods.forEach(m=>m.words.forEach(w=>{
+    if(w.due!=null&&!S.reviewWords.some(x=>x.sourceWordId===w.id)){
+      S.reviewWords.push({...JSON.parse(JSON.stringify(w)),id:uid(),st:0,sourceWordId:w.id,sourceModId:m.id,sourceModName:m.name});
+    }
+    w.due=null;
+  }));
+  S.reviewMigrated=true;
+  try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}
+}
+const reviewList=()=>S.reviewWords.map(w=>({m:{id:w.sourceModId,name:w.sourceModName||'Исходный модуль'},w}));
+const dueList=()=>reviewList().filter(x=>isDue(x.w)).sort((a,b)=>a.w.due-b.w.due);
+function addToReview(m,w){
+  if(S.reviewWords.some(x=>x.sourceWordId===w.id))return;
+  S.reviewWords.push({...JSON.parse(JSON.stringify(w)),id:uid(),st:0,due:Date.now(),sourceWordId:w.id,sourceModId:m.id,sourceModName:m.name});
+}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=ms=>{const h=ms/36e5;return h<48?Math.max(1,Math.ceil(h))+' ч':Math.round(h/24)+' д'};
-const status=w=>w.due==null?'новое':isDue(w)?'к повторению':'через '+fmt(w.due-Date.now());
+const status=w=>w.due==null?(w.st>=3?'выучено':'новое'):isDue(w)?'к повторению':'через '+fmt(w.due-Date.now());
 let V=S.last&&mod(S.last)?{n:'mod',id:S.last}:{n:'home'},ST=null,confirmDel=false,lastDel=null,tt;
 
 /* ---------- Звуки ---------- */
@@ -379,7 +411,7 @@ function render(){
 function rHome(m){
   const c=LW.cur,suggestedLW=c&&S.mods.find(m=>m.words.some(w=>w.en.toLowerCase()===String(c.t).toLowerCase()));
   const d=dueList().length,tot=S.mods.reduce((a,x)=>a+x.words.length,0),lr=S.mods.reduce((a,x)=>a+x.words.filter(w=>w.st>=3).length,0);
-  m.innerHTML=`<h1>Привет</h1><p class="note">слова · карточки · лучшие дни</p><div class="stats"><div><b>${tot}</b><span>всего слов</span></div><div><b>${lr}</b><span>выучено</span></div><div><b>${d}</b><span>к повторению</span></div></div><div class="pbar"><i style="width:${tot?lr/tot*100:0}%"></i></div><small>Выучено: слово верно вспомнили 3 раза подряд</small><div class="lw"><div class="lwh"><span class="chip">${S.cfg.lvl||'B1'}</span>${c&&c.k?`<span class="chip">${esc(c.k)}</span>`:''}</div>${LW.load?'<div class="lwt">Подбираю…</div>':c?`<div class="lwt">${esc(c.t)}</div><div>${esc(c.tr)}</div><div class="exs">${esc(c.ex||'')}</div>`:'<div class="mu">Нажмите «Новое слово», чтобы получить слово или фразу вашего уровня.</div>'}<div class="bar2"><button class="btn" data-act="nextw">Новое слово</button>${c?`<select id="lm" class="ivu">${S.mods.map(x=>`<option value="${x.id}" ${x.id===(suggestedLW?.id||S.rdMod)?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">Новый модуль «Слова дня»</option>'}</select><button class="btn alt" data-act="addw">${suggestedLW?'Уже в «'+esc(suggestedLW.name)+'»':'В словарь'}</button><button class="ghost" data-act="say" data-t="${esc(c.t)}">Озвучить</button>`:''}</div></div>${c?`<div class="inline-ai"><b>Спросить ИИ о слове</b><textarea id="genAsk" placeholder="Попроси объяснить, сравнить или дать пример…"></textarea><button class="btn" data-act="gen-ask">Отправить</button><div id="genReply"></div></div>`:''}
+  m.innerHTML=`<h1>Привет</h1><p class="note">слова · карточки · лучшие дни</p><div class="stats"><div><b>${tot}</b><span>всего слов</span></div><div><b>${lr}</b><span>выучено</span></div><div><b>${d}</b><span>к повторению</span></div></div><div class="pbar"><i style="width:${tot?lr/tot*100:0}%"></i></div><small>Выучено: слово верно вспомнили 3 раза подряд</small><div class="lw"><div class="lwh"><span class="chip">${S.cfg.lvl||'B1'}</span>${c&&c.k?`<span class="chip">${esc(c.k)}</span>`:''}</div>${LW.load?'<div class="lwt">Подбираю…</div>':c?`<div class="lwt">${esc(c.t)}</div><div>${esc(c.tr)}</div><div class="exs">${esc(c.ex||'')}</div>`:'<div class="mu">Нажмите «Новое слово», чтобы получить новую подборку из 20 слов и фраз вашего уровня.</div>'}<div class="bar2"><button class="btn" data-act="nextw">Новое слово</button>${c?`<select id="lm" class="ivu">${S.mods.map(x=>`<option value="${x.id}" ${x.id===(suggestedLW?.id||S.rdMod)?'selected':''}>${esc(x.name)}</option>`).join('')||'<option value="">Новый модуль «Слова дня»</option>'}</select><button class="btn alt" data-act="addw">${suggestedLW?'Уже в «'+esc(suggestedLW.name)+'»':'В словарь'}</button><button class="ghost" data-act="say" data-t="${esc(c.t)}">Озвучить</button>`:''}</div></div>${c?`<div class="inline-ai"><b>Спросить ИИ о слове</b><textarea id="genAsk" placeholder="Попроси объяснить, сравнить или дать пример…"></textarea><button class="btn" data-act="gen-ask">Отправить</button><div id="genReply"></div></div>`:''}
   <div class="card rv" data-act="open-review"><div><b style="font-size:18px"> Повторение</b><small>Слова по кривой запоминания</small></div><span class="badge">${d}</span></div>
   <div class="bar2"><div><button class="btn" data-act="game-start">🎮 Ловец слов</button></div></div><h2>Мои модули</h2><div class="grid">${S.mods.map(x=>`<div class="card" data-act="open-mod" data-id="${x.id}"><b>${esc(x.name)}</b><small>${x.words.length} слов</small></div>`).join('')}<div class="card add" data-act="new-mod">＋ Новый модуль</div></div>`;
 }
@@ -388,11 +420,11 @@ function rMod(m){
   if(!rv&&!M){go('home');return}
   let h=`<button class="ghost" data-act="home">← Назад</button>`;
   if(rv){
-    const all=[];S.mods.forEach(x=>x.words.forEach(w=>{if(w.due!=null)all.push({m:x,w})}));all.sort((a,b)=>a.w.due-b.w.due);
+    const all=reviewList().sort((a,b)=>(a.w.due||0)-(b.w.due||0));
     const d=dueList().length;
-    h+=`<h1> Повторение</h1><p class="mu">Системный модуль: сюда слова попадают сами по кривой запоминания. К повторению сейчас: <b>${d}</b> · всего в кривой: ${all.length}</p>
+    h+=`<h1> Повторение</h1><p class="mu">Отдельная очередь: слова копируются сюда, когда вы нажимаете «Знаю» в обычном модуле. Дальше повторение учитывается только здесь. К повторению сейчас: <b>${d}</b> · всего слов в модуле: ${all.length}</p>
     <div class="bar2"><div><button class="btn" data-act="study-review" ${d?'':'disabled'}>Повторять (${d})</button><button class="btn alt" data-act="listen-review" ${all.length?'':'disabled'}>▶ Слушать повторение</button>${S.sess&&S.sess.review?`<button class="btn" data-act="resume">Продолжить (${S.sess.review.q.length})</button>`:''}<button class="btn alt" data-act="ex" ${all.length?'':'disabled'}>Упражняться</button><button class="btn alt" data-act="ws" ${all.length?'':'disabled'}>Филворд</button><button class="btn alt" data-act="tx" ${all.length?'':'disabled'}>Текст с пропусками</button></div></div>
-    ${all.length?all.map(({m:x,w})=>wordRow(w,x.name,false)).join(''):'<div class="empty">Пока пусто. Свайпните слово вправо или влево в любом модуле, и оно попадёт сюда.</div>'}`;
+    ${all.length?all.map(({m:x,w})=>wordRow(w,x.name,false)).join(''):'<div class="empty">Пока пусто. Откройте обычный модуль и нажмите «Знаю» на карточке, чтобы добавить слово сюда.</div>'}`;
   }else{
     h+=`<input class="title" id="mt" value="${esc(M.name)}" maxlength="60" aria-label="Название модуля">
     <form id="af" autocomplete="off"><div class="row"><input id="wi" placeholder="Новое слово или фраза…" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="btn" id="ab" type="submit">Добавить</button></div>
@@ -472,13 +504,23 @@ function startStudy(items,back,key){
   ST={q:adaptiveShuffle(items),total:items.length,done:0,flip:false,back,key,history:[],cursor:0,mode:S.studyMode||'enru'};
   V={n:'study'};saveSess();render()
 }
+function cardParts(w){
+  const translations=[],examples=[];
+  String(w.tr||'').split(/\r?\n/).forEach(line=>{
+    const trimmed=line.trim();if(!trimmed)return;
+    if(/^\d+[.)]\s*/.test(trimmed))translations.push(trimmed.replace(/^\d+[.)]\s*/,'')); 
+    else if(/^\s{2,}/.test(line))examples.push(trimmed);
+    else translations.push(trimmed);
+  });
+  return {tr:translations.join('\n'),ex:[String(w.ex||'').trim(),...examples].filter(Boolean).join('\n')};
+}
 function rStudy(m){
   if(!ST){go('home');return}
   if(!ST.q.length){m.innerHTML=`<div class="empty" style="padding-top:60px"><h1>Все карточки изучены!</h1><p>Вы знаете все ${ST.total} слов в этой сессии.</p><button class="btn" data-act="exit">Вернуться</button></div>`;return}
-  const c=ST.q[0].w,ee=(c.ex||'').split(/\s[—–-]\s/)[0],reverse=ST.mode==='ruen',front=reverse?c.tr:c.en,back=reverse?c.en:c.tr;
+  const c=ST.q[0].w,parts=cardParts(c),ee=(parts.ex||'').split(/\s[—–-]\s/)[0],reverse=ST.mode==='ruen',front=reverse?parts.tr:c.en,back=reverse?c.en:parts.tr;
   m.innerHTML=`<div class="top"><button class="ghost" data-act="exit">✕</button><div class="bar"><i style="width:${ST.done/ST.total*100}%"></i></div><span class="mu">${ST.done}/${ST.total}</span></div>
   <div class="seg"><button class="ghost ${!reverse?'on':''}" data-act="study-mode" data-id="enru">С английского на русский</button><button class="ghost ${reverse?'on':''}" data-act="study-mode" data-id="ruen">С русского на английский</button></div>
-  <div class="stage"><div id="card"><div class="fc ${ST.flip?'flip':''}"><div class="face"><div class="in"><div class="big">${esc(front)}</div>${!reverse&&c.ph?`<div class="mu">${esc(c.ph)}</div>`:''}<button class="spk" data-act="say" data-t="${esc(c.en)}" aria-label="Озвучить">${SPK}</button></div><small class="hint">нажмите, чтобы перевернуть</small></div><div class="face back"><div class="in"><div class="tr">${esc(back)}</div>${c.ex?`<div class="ex">${esc(c.ex)}</div>`:''}</div>${reverse&&c.ex?`<button class="spk sm" data-act="say" data-t="${esc(ee)}">${SPK} пример</button>`:''}</div></div></div></div>
+  <div class="stage"><div id="card"><div class="fc ${ST.flip?'flip':''}"><div class="face"><div class="in"><div class="big ${reverse?'ru-front':''}">${esc(front)}</div>${!reverse&&c.ph?`<div class="mu">${esc(c.ph)}</div>`:''}${!reverse&&parts.ex?`<div class="ex card-ex">${esc(parts.ex)}</div>`:''}<button class="spk" data-act="say" data-t="${esc(c.en)}" aria-label="Озвучить">${SPK}</button></div><small class="hint">нажмите, чтобы перевернуть</small></div><div class="face back"><div class="in"><div class="${reverse?'big':'tr'} ${reverse?'en-answer':''}">${esc(back)}</div>${reverse&&parts.ex?`<div class="ex card-ex">${esc(parts.ex)}</div>`:''}</div>${reverse&&parts.ex?`<button class="spk sm" data-act="say" data-t="${esc(ee)}">${SPK} пример</button>`:''}</div></div></div></div>
   <div class="acts"><button class="rb no" data-act="no">✗ Не знаю</button><button class="rb ok" data-act="yes">✓ Знаю</button></div>
   <div class="bar2" style="justify-content:space-between"><button class="ghost" data-act="study-back" ${ST.history&&ST.history.length?'':'disabled'}>← Назад</button><button class="ghost" data-act="study-next">Вперёд →</button></div>
   <div class="inline-ai"><b>Спросить ИИ об этой карточке</b><textarea id="studyAsk" placeholder="Например: объясни разницу, придумай пример…"></textarea><button class="btn" data-act="study-ask">Отправить</button><div id="studyReply"></div></div>
@@ -506,10 +548,17 @@ function answer(ok){
   ST.history=ST.history||[];ST.history.push({it,ok,oldSt:w.st||0,oldDue:w.due});
   if(ok){
     w.hit=(w.hit||0)+1;w.miss=Math.max(0,(w.miss||0)-1);
-    if(w.due==null||w.due<=now){w.due=now+IV[Math.min(w.st||0,IV.length-1)];w.st=(w.st||0)+1}
+    if(ST.key==='review'){
+      w.due=now+IV[Math.min(w.st||0,IV.length-1)];w.st=(w.st||0)+1;
+    }else{
+      w.st=(w.st||0)+1;
+      const sourceMod=mod(ST.key);
+      if(sourceMod)addToReview(sourceMod,w);
+    }
     ST.done++;
   }else{
-    w.miss=(w.miss||0)+1;w.st=0;w.due=now+10*60*1000;
+    if(ST.key==='review'){w.miss=(w.miss||0)+1;w.st=0;w.due=now+10*60*1000;}
+    else{w.miss=(w.miss||0)+1;w.st=0;}
     const at=ST.q.length?Math.floor(Math.random()*ST.q.length)+1:0;
     ST.q.splice(at,0,it);
   }
@@ -536,8 +585,15 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- Мини-игра «Ловец слов» ---------- */
 let GAME=null, gameTimer=null;
-function gamePool(){
-  return S.mods.flatMap(m=>m.words.map(w=>({m,w}))).filter(x=>x.w.en&&x.w.tr).flatMap(x=>Array(Math.min(4,1+(x.w.miss||0))).fill(x));
+function gamePool(ids){
+  const chosen=ids||S.mods.map(m=>m.id).concat(S.reviewWords.length?['review']:[]);
+  let pool=[];
+  chosen.forEach(id=>{
+    if(id==='review')pool=pool.concat(reviewList());
+    else {const m=mod(id);if(m)pool=pool.concat(m.words.map(w=>({m,w})))}
+  });
+  const seen=new Set();
+  return pool.filter(x=>x.w.en&&x.w.tr&&!seen.has(String(x.w.en).toLowerCase())&&seen.add(String(x.w.en).toLowerCase()));
 }
 function gameStop(){
   document.body.classList.remove('boss-mode');
@@ -545,38 +601,58 @@ function gameStop(){
   GAME=null;
 }
 function gameStart(){
-  const pool=adaptiveShuffle(gamePool());
-  if(pool.length<4){toast('Для игры нужно хотя бы 4 слова в словаре');return}
   gameStop();
-  GAME={pool:shuffle(pool.slice()),score:0,lives:3,level:1,fall:0,round:0,current:null,choices:[],ended:false};
-  V={n:'game'};render();gameNext();
+  GAME={setup:true};
+  V={n:'game'};render();renderGame();
+}
+function gameBegin(){
+  if(!GAME||!GAME.setup)return;
+  const ids=[...document.querySelectorAll('input[name="game-module"]:checked')].map(x=>x.value);
+  const pool=shuffle(gamePool(ids));
+  if(pool.length<4){toast('Для игры в выбранных модулях нужно хотя бы 4 разных слова');return}
+  const key=ids.slice().sort().join('|')||'none';
+  S.gameRecords=S.gameRecords||{};
+  GAME={pool,selectedIds:ids,recordKey:key,score:0,lives:3,level:1,fall:0,round:0,current:null,choices:[],ended:false,best:S.gameRecords[key]||0};
+  gameNext();
 }
 function gameNext(){
-  if(!GAME||GAME.ended)return;
-  if(GAME.pool.length<1)GAME.pool=shuffle(gamePool());
+  if(!GAME||GAME.ended||GAME.setup)return;
+  if(!GAME.pool.length)GAME.pool=shuffle(gamePool(GAME.selectedIds));
   if(!GAME.pool.length){gameEnd();return}
   const item=GAME.pool.pop();
-  const distractors=shuffle(gamePool().filter(x=>x.w.id!==item.w.id)).slice(0,3);
+  const all=gamePool(GAME.selectedIds);
+  const distractors=shuffle(all.filter(x=>x.w.id!==item.w.id)).slice(0,3);
   const choices=shuffle([item,...distractors]).map(x=>({id:x.w.id,text:String(x.w.tr||'').split('\n')[0].replace(/^\d+\.\s*/,'').slice(0,100)}));
   GAME.current=item;GAME.choices=choices;GAME.fall=0;GAME.round++;
   GAME.boss=GAME.round%7===0;GAME.bossType=GAME.round%14===0?'sentence':'match';
-  if(GAME.boss&&GAME.bossType==='match'){const pool=shuffle(gamePool().filter((x,i,a)=>x.w.id!==item.w.id&&a.findIndex(y=>y.w.id===x.w.id)===i));GAME.bossPairs=[item,...pool.slice(0,2)];GAME.bossSolved=[];GAME.bossSelected=null;}
+  GAME.timeLeft=GAME.boss?(GAME.bossType==='sentence'?15:22):null;
+  if(GAME.boss&&GAME.bossType==='match'){
+    const pool=shuffle(all.filter((x,i,a)=>x.w.id!==item.w.id&&a.findIndex(y=>y.w.id===x.w.id)===i));
+    GAME.bossPairs=[item,...pool.slice(0,2)];GAME.bossSolved=[];GAME.bossSelected=null;
+  }
   if(V.n==='game')renderGame();
   if(gameTimer)clearInterval(gameTimer);
-  const speed=Math.min(2.7,0.9+GAME.level*0.28);
-  gameTimer=setInterval(()=>{
-    if(!GAME||GAME.ended||V.n!=='game')return;
-    GAME.fall+=speed;
-    const el=$('#gameFall');
-    if(el)el.style.transform=`translate(-50%, ${GAME.fall}px)`;
-    const bossEl=$('#bossFall');if(bossEl)bossEl.style.transform=`translateY(${GAME.fall}px)`;
-    if(GAME.fall>=190){gameMiss()}
-  },35);
+  if(GAME.boss){
+    gameTimer=setInterval(()=>{
+      if(!GAME||GAME.ended||V.n!=='game')return;
+      GAME.timeLeft--;
+      const el=$('#bossTimer');if(el)el.textContent=GAME.timeLeft+' сек';
+      if(GAME.timeLeft<=0)gameMiss();
+    },1000);
+  }else{
+    const speed=Math.min(1.65,.72+GAME.level*.11);
+    gameTimer=setInterval(()=>{
+      if(!GAME||GAME.ended||V.n!=='game')return;
+      GAME.fall+=speed;
+      const el=$('#gameFall');if(el)el.style.transform=`translate(-50%, ${GAME.fall}px)`;
+      if(GAME.fall>=225)gameMiss();
+    },35);
+  }
 }
 function gameMiss(){
   if(!GAME||GAME.ended)return;
-  GAME.lives--;
-  sfx('no');
+  if(gameTimer){clearInterval(gameTimer);gameTimer=null}
+  GAME.lives--;sfx('no');
   if(GAME.lives<=0){gameEnd();return}
   gameNext();
 }
@@ -584,28 +660,29 @@ function gameChoose(id){
   if(!GAME||GAME.ended||!GAME.current)return;
   if(gameTimer){clearInterval(gameTimer);gameTimer=null}
   if(id===GAME.current.w.id){
-    GAME.score++;GAME.level=1+Math.floor(GAME.score/4);sfx('found');
-  }else{
-    GAME.lives--;sfx('no');
-  }
+    GAME.score++;GAME.level=1+Math.floor(GAME.score/5);sfx('found');
+  }else{GAME.lives--;sfx('no')}
   if(GAME.lives<=0){gameEnd();return}
   gameNext();
 }
 function gameBossSentence(){
   if(!GAME||!GAME.boss||GAME.bossType!=='sentence')return;
+  if(gameTimer){clearInterval(gameTimer);gameTimer=null}
   const input=$('#bossSentence'),word=GAME.current?.w.en||'',typed=(input?.value||'').trim();
-  if(!typed||!new RegExp('(^|[^a-z])'+word.replace(/[.*+?^${}()|[\]\\\\]/g,'\\\\$&')+'([^a-z]|$)','i').test(typed)){
-    GAME.lives--;sfx('no');toast('В предложении должно быть слово: '+word);
+  const escaped=word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(!typed||!new RegExp('(^|[^a-z])'+escaped+'([^a-z]|$)','i').test(typed)){
+    GAME.lives--;sfx('no');toast('Добавь точное слово «'+word+'» в своё предложение.');
     if(GAME.lives<=0){gameEnd();return}
-  }else{GAME.score+=2;GAME.level++;sfx('win')}
+  }else{GAME.score+=2;GAME.level=1+Math.floor(GAME.score/5);sfx('win')}
   gameNext();
 }
 function gameBossWord(id){if(!GAME||!GAME.boss)return;GAME.bossSelected=id;sfx('tap');renderGame()}
 function gameBossChoice(id){
   if(!GAME||!GAME.boss||!GAME.bossSelected)return;
   const pair=GAME.bossPairs.find(x=>x.w.id===GAME.bossSelected);
-  if(pair&&pair.w.id===id){GAME.bossSolved.push(id);GAME.score++;sfx('found');GAME.bossSelected=null;
-    if(GAME.bossSolved.length===GAME.bossPairs.length){if(gameTimer)clearInterval(gameTimer);GAME.level++;gameNext();return}
+  if(pair&&pair.w.id===id){
+    GAME.bossSolved.push(id);GAME.score++;sfx('found');GAME.bossSelected=null;
+    if(GAME.bossSolved.length===GAME.bossPairs.length){if(gameTimer)clearInterval(gameTimer);GAME.level=1+Math.floor(GAME.score/5);gameNext();return}
   }else{GAME.lives--;GAME.bossSelected=null;sfx('no');if(GAME.lives<=0){gameEnd();return}}
   renderGame();
 }
@@ -613,40 +690,28 @@ function gameEnd(){
   if(!GAME)return;
   if(gameTimer){clearInterval(gameTimer);gameTimer=null}
   GAME.ended=true;
+  S.gameRecords=S.gameRecords||{};
+  const old=S.gameRecords[GAME.recordKey]||0;
+  if(GAME.score>old){S.gameRecords[GAME.recordKey]=GAME.score;GAME.newRecord=true}
+  GAME.best=Math.max(old,GAME.score);save();
   if(V.n==='game')renderGame();
 }
-function rGame(m){
-  if(!GAME){m.innerHTML='<div class="empty"><h1>Ловец слов</h1><button class="btn" data-act="game-start">Начать игру</button></div>';return}
-  renderGame();
-}
+function rGame(m){renderGame()}
 function renderGame(){
   const m=$('#main');if(!m||!GAME)return;
   document.body.classList.toggle('boss-mode',!!GAME.boss);
+  if(GAME.setup){
+    const hasReview=S.reviewWords.length>0;
+    m.innerHTML=`<button class="ghost" data-act="game-exit">← На главную</button><div class="game-shell"><h1>⚡ Ловец слов: штормовой архив</h1><p class="mu">Теневой шторм похищает слова из архива Lexi. Выбирай модули, собирай слова и помоги хранителю вернуть их до того, как они исчезнут.</p><div class="game-story">🧙 Хранитель · ⚡ Грозовой разлом · 🛡️ Твой словарный щит</div><h3>Из каких модулей брать слова?</h3><div class="game-module-list">${S.mods.map(x=>`<label><input type="checkbox" name="game-module" value="${esc(x.id)}" checked> ${esc(x.name)} <small>(${x.words.length})</small></label>`).join('')}${hasReview?`<label><input type="checkbox" name="game-module" value="review" checked> 🔁 Повторение <small>(${S.reviewWords.length})</small></label>`:''}</div><p class="mu">Можно выбрать один модуль, несколько или только повторение. Для старта нужно минимум 4 разных слова.</p><button class="btn" data-act="game-launch">Начать игру</button></div>`;
+    return;
+  }
   if(GAME.ended){
-    m.innerHTML=`<button class="ghost" data-act="game-exit">← На главную</button><div class="game-shell c"><h1>Игра окончена</h1><div class="stats"><div><b>${GAME.score}</b><span>очков</span></div><div><b>${GAME.level}</b><span>уровень</span></div><div><b>${GAME.lives}</b><span>жизни</span></div></div><button class="btn" data-act="game-start">Играть снова</button></div>`;
+    m.innerHTML=`<button class="ghost" data-act="game-exit">← На главную</button><div class="game-shell c"><h1>${GAME.newRecord?'🏆 Новый рекорд!':'Шторм утих'}</h1><div class="stats"><div><b>${GAME.score}</b><span>очков</span></div><div><b>${GAME.level}</b><span>уровень</span></div><div><b>${GAME.lives}</b><span>жизни</span></div></div><p>Лучший результат для этого набора модулей: <b>${GAME.best}</b></p><p class="mu">${GAME.newRecord?'Ты помог хранителю вернуть рекордное число слов!':'Архив ждёт следующей попытки.'}</p><button class="btn" data-act="game-start">Играть снова</button></div>`;
     return;
   }
   const w=GAME.current&&GAME.current.w;
-  m.innerHTML=`<button class="ghost" data-act="game-exit">← Выйти</button><h1>Ловец слов</h1><p class="mu">Выбери правильный перевод, пока слово не упало. Каждые 4 правильных ответа скорость растёт. Каждые 7 раундов — мини-босс.</p><div class="game-shell ${GAME.boss?'game-boss':''}"><div class="game-hud"><span>Очки: ${GAME.score}</span><span>Уровень: ${GAME.level}</span><span>❤ ${GAME.lives}</span></div>${GAME.boss?(GAME.bossType==='sentence'?`<p>БОСС · Составь предложение со словом <b>${esc(w?.en||'')}</b>, пока время не вышло!</p><div class="game-field"><div id="bossFall" class="game-fall">${esc(w?.en||'')}</div></div><textarea id="bossSentence" placeholder="Write your sentence…"></textarea><button class="btn" data-act="game-boss-sentence">Проверить предложение</button>`:`<p>МИНИ-БОСС · Соедини каждое английское слово с переводом</p><div class="game-field"><div id="bossFall" style="position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-around;gap:6px;padding:10px;transform:translateY(${GAME.fall}px)">${GAME.bossPairs.map(x=>`<button class="game-fall" style="position:relative;left:auto;top:auto;transform:none;font-size:15px;background:${GAME.bossSolved.includes(x.w.id)?'var(--t4)':'var(--t2)'}" data-act="game-boss-word" data-id="${x.w.id}" ${GAME.bossSolved.includes(x.w.id)?'disabled':''}>${esc(x.w.en)}</button>`).join('')}</div></div><p class="mu">Выбрано слово: ${esc(GAME.bossPairs.find(x=>x.w.id===GAME.bossSelected)?.w.en||'—')}</p><div class="game-answers">${GAME.bossPairs.map(x=>`<button class="game-answer" data-act="game-boss-choice" data-id="${x.w.id}">${esc(String(x.w.tr||'').split('\n')[0].replace(/^\d+\.\s*/,''))}</button>`).join('')}</div>`):`<div class="game-field"><div id="gameFall" class="game-fall">${esc(w?w.en:'')}</div></div><div class="game-answers">${GAME.choices.map(c=>`<button class="game-answer" data-act="game-answer" data-id="${esc(c.id)}">${esc(c.text)}</button>`).join('')}</div>`}</div>`;
-}
-
-/* ---------- Упражнения ---------- */
-const short=t=>{let s=String(t||'').split('\n')[0].replace(/^\d+\.\s*/,'');s=s.replace(/^[^:]{1,18}:\s*/,'');return s.split(/[,;(]/)[0].trim()||String(t||'').trim()};
-const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
-const difficulty=z=>{const w=z.w||z;return (w.miss||0)*1.8-(w.hit||0)*.55};
-const adaptiveShuffle=a=>a.slice().sort((x,y)=>(difficulty(y)-difficulty(x))+(Math.random()-.5)*2.2);
-const pick=(a,n)=>shuffle(adaptiveShuffle(a).slice(0,n));
-const uniq=a=>[...new Set(a)];
-const sp=t=>{const p=String(t||'').split(/\s[—–-]\s/);return [p[0].trim(),p.slice(1).join(' — ')]};
-let EX=null,WS=null,exBusy=false;
-async function fillEx(M){
-  const ms=adaptiveShuffle(M.words.filter(w=>!w.ex)).slice(0,12);if(!ms.length)return;
-  const s=await sm();if(!s)return;toast('Готовлю примеры…');
-  try{
-    let r=await s.json(`Для каждого английского слова придумай короткое естественное предложение (4–9 слов) с этим словом. Формат: «английское предложение — перевод на русский». Слова: ${ms.map(w=>w.en).join(', ')}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',maxTokens:1000});
-    if(!Array.isArray(r))r=r&&(r.items||r.words)||[];
-    r.forEach(x=>{const w=ms.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex)w.ex=String(x.ex)});save();
-  }catch(e){}
+  const source=GAME.selectedIds.map(id=>id==='review'?'Повторение':(mod(id)||{}).name).filter(Boolean).join(', ');
+  m.innerHTML=`<button class="ghost" data-act="game-exit">← Выйти</button><h1>⚡ Штормовой архив</h1><p class="mu">Верни слова в архив, пока их не унёс шторм. Каждые 7 раундов — испытание хранителя.</p><div class="game-shell ${GAME.boss?'game-boss':''}"><div class="game-hud"><span>Очки: ${GAME.score}</span><span>Уровень: ${GAME.level}</span><span>❤ ${GAME.lives}</span></div><div class="game-story">🧙 Хранитель следит за архивом · ⚡ Разлом усиливается</div><small class="mu">Модули: ${esc(source)}</small>${GAME.boss?(GAME.bossType==='sentence'?`<p>⚡ ИСПЫТАНИЕ ХРАНИТЕЛЯ · Составь предложение со словом <b>${esc(w?.en||'')}</b>.</p><div class="game-countdown" id="bossTimer">${GAME.timeLeft} сек</div><textarea id="bossSentence" placeholder="Write your sentence…"></textarea><button class="btn" data-act="game-boss-sentence">Проверить предложение</button>`:`<p>🛡️ МИНИ-БОСС · Соедини каждое английское слово с переводом. Времени: <b id="bossTimer">${GAME.timeLeft} сек</b></p><div class="game-field"><div id="bossFall" style="position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-around;gap:6px;padding:10px">${GAME.bossPairs.map(x=>`<button class="game-fall" style="position:relative;left:auto;top:auto;transform:none;font-size:15px;background:${GAME.bossSolved.includes(x.w.id)?'var(--t4)':'var(--t2)'}" data-act="game-boss-word" data-id="${x.w.id}" ${GAME.bossSolved.includes(x.w.id)?'disabled':''}>${esc(x.w.en)}</button>`).join('')}</div></div><p class="mu">Выбрано слово: ${esc(GAME.bossPairs.find(x=>x.w.id===GAME.bossSelected)?.w.en||'—')}</p><div class="game-answers">${GAME.bossPairs.map(x=>`<button class="game-answer" data-act="game-boss-choice" data-id="${x.w.id}">${esc(String(x.w.tr||'').split('\n')[0].replace(/^\d+\.\s*/,''))}</button>`).join('')}</div>`):`<div class="game-field"><div id="gameFall" class="game-fall">${esc(w?w.en:'')}</div></div><div class="game-answers">${GAME.choices.map(c=>`<button class="game-answer" data-act="game-answer" data-id="${esc(c.id)}">${esc(c.text)}</button>`).join('')}</div>`}</div>`;
 }
 async function startEx(){
   if(exBusy)return;const M=mod(V.id);if(!M||!M.words.length)return;
@@ -1004,6 +1069,14 @@ async function syncNow(silent){
       S.mods=Array.isArray(remote.S.mods)?mergeModules(S.mods,remote.S.mods):S.mods;
       S.cfg=Object.assign({},S.cfg,remote.S.cfg||{});
       if(Array.isArray(remote.S.books)){const bs=S.books||[];for(const rb of remote.S.books)if(!bs.some(b=>b.id===rb.id))bs.push(rb);S.books=bs;}
+      if(Array.isArray(remote.S.reviewWords)){
+        const rw=new Map((S.reviewWords||[]).map(w=>[(w.sourceModId||'')+'|'+(w.sourceWordId||w.id),w]));
+        remote.S.reviewWords.forEach(w=>rw.set((w.sourceModId||'')+'|'+(w.sourceWordId||w.id),w));
+        S.reviewWords=[...rw.values()];
+      }
+      S.reviewMigrated=!!(S.reviewMigrated||remote.S.reviewMigrated);
+      S.gameRecords=S.gameRecords||{};
+      Object.entries(remote.S.gameRecords||{}).forEach(([k,v])=>S.gameRecords[k]=Math.max(S.gameRecords[k]||0,v||0));
       S.last=remote.S.last||null;S.rdMod=remote.S.rdMod||null;S.sess=remote.S.sess||{};
       S.ts=remote.ts||Date.now();
       applyBooksData(remote.books);
@@ -1032,17 +1105,23 @@ if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){
 /* ---------- Повторение как модуль и сохранение сессии ---------- */
 function revMod(){
   S.rv=S.rv||{used:[],titles:[]};
-  return {id:'review',name:'Повторение',words:S.mods.flatMap(m=>m.words).filter(w=>w.due!=null),
+  return {id:'review',name:'Повторение',words:S.reviewWords,
     get used(){return S.rv.used},set used(v){S.rv.used=v},get titles(){return S.rv.titles},set titles(v){S.rv.titles=v}};
 }
 function saveSess(){
   if(!ST||!ST.key)return;S.sess=S.sess||{};
-  if(ST.q.length)S.sess[ST.key]={q:ST.q.map(x=>[x.m.id,x.w.id]),total:ST.total,done:ST.done,mode:ST.mode};else delete S.sess[ST.key];
+  if(ST.q.length)S.sess[ST.key]={q:ST.q.map(x=>ST.key==='review'?['review',x.w.id]:[x.m.id,x.w.id]),total:ST.total,done:ST.done,mode:ST.mode};else delete S.sess[ST.key];
   save();
 }
 function resumeSess(k){
   const s=S.sess&&S.sess[k];if(!s)return;const q=[];
-  s.q.forEach(([a,b])=>{const m=S.mods.find(x=>x.id===a),w=m&&m.words.find(x=>x.id===b);if(w)q.push({m,w})});
+  s.q.forEach(([a,b])=>{
+    if(k==='review'){
+      const w=S.reviewWords.find(x=>x.id===b||x.sourceWordId===b);
+      if(w)q.push({m:{id:w.sourceModId,name:w.sourceModName||'Исходный модуль'},w});
+      else{const m=S.mods.find(x=>x.id===a),old=m&&m.words.find(x=>x.id===b);if(old)q.push({m,w:old});}
+    }else{const m=S.mods.find(x=>x.id===a),w=m&&m.words.find(x=>x.id===b);if(w)q.push({m,w});}
+  });
   if(!q.length){delete S.sess[k];save();render();return}
   ST={q,total:s.total,done:s.done,mode:s.mode||S.studyMode||'enru',history:[],flip:false,back:k==='review'?{n:'review',id:'review'}:{n:'mod',id:k},key:k};V={n:'study'};render();
 }
@@ -1097,7 +1176,7 @@ function stopWordListen(){
 }
 function startWordListen(key){
   let list=[];
-  if(key==='review')list= S.mods.flatMap(m=>m.words.filter(w=>w.due!=null).map(w=>({m,w})));
+  if(key==='review')list=reviewList();
   else {const m=mod(key);if(m)list=m.words.map(w=>({m,w}))}
   if(!list.length){toast('В этом списке пока нет слов');return}
   if(!window.speechSynthesis){toast('Озвучка не поддерживается в этом браузере');return}
@@ -1108,13 +1187,13 @@ function startWordListen(key){
 function playWordListenItem(){
   if(!WORDQ)return;
   if(WORDQ.i>=WORDQ.list.length){toast('Прослушивание завершено');stopWordListen();return}
-  const w=WORDQ.list[WORDQ.i].w,txt=WORDQ.phase===0?w.en:w.tr;
+  const w=WORDQ.list[WORDQ.i].w,txt=WORDQ.phase===0?w.en:String(w.tr||'').split(/\n/)[0].replace(/^\d+\.\s*/,'');
   const u=new SpeechSynthesisUtterance(txt);
   const v=WORDQ.phase===0?pickVoice():speechSynthesis.getVoices().find(x=>/^ru[-_]/i.test(x.lang));
   if(v){u.voice=v;u.lang=v.lang}else u.lang=WORDQ.phase===0?(S.acc==='GB'?'en-GB':'en-US'):'ru-RU';
-  u.rate=WORDQ.phase===0?.88:1;
+  u.rate=WORDQ.phase===0?.98:1.04;
   setMediaSession(w.en+' · '+(WORDQ.phase===0?'English':'перевод'),WORDQ.label,'words');
-  u.onend=()=>{if(!WORDQ||WORDQ.paused)return;if(WORDQ.phase===0){WORDQ.phase=1;setTimeout(playWordListenItem,350)}else{WORDQ.phase=0;WORDQ.i++;setTimeout(playWordListenItem,500)}};
+  u.onend=()=>{if(!WORDQ||WORDQ.paused)return;if(WORDQ.phase===0){WORDQ.phase=1;setTimeout(playWordListenItem,140)}else{WORDQ.phase=0;WORDQ.i++;setTimeout(playWordListenItem,220)}};
   u.onerror=()=>{if(WORDQ&&!WORDQ.paused){WORDQ.i++;WORDQ.phase=0;playWordListenItem()}};
   try{speechSynthesis.speak(u)}catch(e){toast('Не удалось запустить озвучку')}
   updateAudioBar();
@@ -1136,7 +1215,7 @@ function rdSay(){
     try{localStorage.setItem('lexi_v1',JSON.stringify(S))}catch(e){}
     if(b.p<b.n-1){
       b.p++;save();render();
-      setTimeout(()=>{if(RD&&RD.on&&V.n==='read'){RD.page=b.p;RD.i=(S.rdPos&&S.rdPos[b.id+':'+b.p])||0;rdSay()}},340);
+      setTimeout(()=>{if(RD&&RD.on&&V.n==='read'){RD.page=b.p;RD.i=(S.rdPos&&S.rdPos[b.id+':'+b.p])||0;rdSay()}},120);
     }else rdStop();
     return;
   }
@@ -1152,7 +1231,7 @@ function rdSay(){
   setMediaSession(b.title+' · чтение','Lexi Books','book');
   u.onend=()=>{if(RD&&RD.on&&my===RD.t&&!RD.popPaused){RD.i++;rdSay()}};
   u.onerror=()=>{if(RD&&RD.on&&my===RD.t){RD.i++;rdSay()}};
-  speechSynthesis.cancel();speechSynthesis.speak(u);
+  try{speechSynthesis.speak(u)}catch(err){rdStop()}
 }
 function rdStop(){
   if(RD&&RD.on)saveRdPos();
@@ -1171,7 +1250,7 @@ function startRdFrom(si){
   if(!(si>=0&&si<els.length))si=0;
   RDPICK=false;const pg=document.querySelector('.page');if(pg)pg.classList.remove('pick');
   try{speechSynthesis.cancel()}catch(e){}
-  RD={on:true,i:si,t:0,rate:S.cfg.rate||.9,bookId:b.id,page:b.p,popPaused:false};
+  RD={on:true,i:si,t:0,rate:Math.max(1,S.cfg.rate||.9),bookId:b.id,page:b.p,popPaused:false};
   updRd();rdSay();
 }
 function rdToggle(){
@@ -1232,7 +1311,7 @@ function music(changeStyle=false){
   updRd();
 }
 let LW=(()=>{try{return JSON.parse(localStorage.getItem('lexi_lw'))}catch(e){return null}})()||{lvl:'B1',items:[],cur:null,seen:[]};
-const lwSave=()=>{try{localStorage.setItem('lexi_lw',JSON.stringify({lvl:LW.lvl,items:LW.items,cur:LW.cur,seen:LW.seen.slice(-80)}))}catch(e){}};
+const lwSave=()=>{try{localStorage.setItem('lexi_lw',JSON.stringify({lvl:LW.lvl,items:LW.items,cur:LW.cur,seen:LW.seen.slice(-1200)}))}catch(e){}};
 async function nextLW(){
   if(LW.load)return;
   const lv=S.cfg.lvl||'B1';
@@ -1242,18 +1321,18 @@ async function nextLW(){
     try{
       const s=await sm();if(!s)throw new Error('ИИ недоступен');
       const already=S.mods.flatMap(m=>m.words.map(w=>w.en.toLowerCase()));
-      const avoid=[...(LW.seen||[]),...already].slice(-500);
-      const r=await s.json(`Сгенерируй РОВНО 24 РАЗНЫЕ английские лексические единицы уровня ${lv}. ВАЖНО: база должна состоять ПРЕИМУЩЕСТВЕННО ИЗ ОБЫЧНЫХ ОТДЕЛЬНЫХ СЛОВ, а не идиом и фразовых глаголов.
-СТРОГОЕ РАСПРЕДЕЛЕНИЕ:
-- 16 обычных отдельных слов (одно слово, не фраза): полезная повседневная и более продвинутая лексика, существительные, глаголы, прилагательные и наречия.
-- 4 фразовых глагола.
-- 2 устойчивые коллокации.
-- 2 идиомы.
+      const avoid=[...(LW.seen||[]),...already].slice(-1200);
+      const r=await s.json(`Сгенерируй РОВНО 20 РАЗНЫХ английских лексических единиц уровня ${lv}. Используй широкий словарный запас современного американского английского: ориентируйся на реальные словарные статьи, контексты книг, статей и повседневной речи. Не повторяй шаблонные наборы.
+СТРОГОЕ РАСПРЕДЕЛЕНИЕ — ВСЕГО РОВНО 20:
+- 10 отдельных слов (существительные, глаголы, прилагательные, наречия), полезных в реальной речи и чтении, преимущественно B1–B2.
+- 5 фразовых глаголов, не самых очевидных и с естественным употреблением.
+- 5 устойчивых коллокаций — типичных сочетаний слов, а не идиом.
+Чередуй бытовую, учебную, рабочую, эмоциональную и книжную лексику.
 Для каждого элемента укажи t (английская единица), k (строго одно из: слово, фразовый глагол, коллокация, идиома), tr (короткий точный перевод на русский), ex (естественный короткий пример на английском и его перевод на русский).
 Обычные слова должны быть конкретными и полезными, не слишком простыми: например, household, reluctant, overlook, sturdy, bargain, narrow, retrieve, awkward. Не используй эти примеры буквально, придумай новые.
-Не давай повторов, вариантов одного корня или слишком общих слов. Не выдумывай слова.
+Не давай повторов, синонимичных дублей, вариантов одного корня или слишком общих слов. Не выдумывай слова. Не используй простые A1–A2 слова, если есть более полезный вариант.
 Исключи все эти уже использованные единицы: ${avoid.join(', ')||'нет'}.
-Перемешай порядок категорий в ответе. Верни только JSON-массив объектов с полями t,k,tr,ex.`,{modelTier:'quick',maxTokens:1300,cache:false});
+Перемешай порядок категорий в ответе. Верни только JSON-массив объектов с полями t,k,tr,ex.`,{modelTier:'quick',maxTokens:2200,cache:false});
       const arr=(Array.isArray(r)?r:r&&r.items||[]);
       const seenNow=new Set(avoid.map(x=>String(x).toLowerCase()));
       const clean=[];
@@ -1269,12 +1348,12 @@ async function nextLW(){
       }
       const ordinary=clean.filter(x=>x.k==='слово'),other=clean.filter(x=>x.k!=='слово');
       // Keep ordinary vocabulary dominant even if the model mislabels categories.
-      LW.items=shuffle(ordinary.slice(0,20).concat(other.slice(0,8))).slice(0,24);
-      if(!LW.items.length)throw new Error('ИИ не вернул подходящие слова. Попробуйте ещё раз.');
+      LW.items=shuffle(clean).slice(0,20);
+      if(LW.items.length<20)throw new Error('ИИ вернул меньше 20 новых слов. Нажмите «Новое слово» ещё раз, чтобы запросить другую подборку.');
     }catch(e){LW.load=false;toast(errMsg(e));if(V.n==='home')render();return}
     LW.load=false;
   }
-  if(LW.items.length){LW.cur=LW.items.splice(Math.floor(Math.random()*LW.items.length),1)[0];LW.seen=(LW.seen||[]).concat(LW.cur.t).slice(-500)}
+  if(LW.items.length){LW.cur=LW.items.splice(Math.floor(Math.random()*LW.items.length),1)[0];LW.seen=(LW.seen||[]).concat(LW.cur.t).slice(-1200)}
   lwSave();if(V.n==='home')render();
 }
 function addLW(){
@@ -1410,7 +1489,7 @@ function exportData(){
 document.addEventListener('change',async e=>{
   if(e.target.id!=='imp')return;const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d.S||!Array.isArray(d.S.mods))throw 0;
-    Object.assign(S,{mods:d.S.mods,last:d.S.last||null,rdMod:d.S.rdMod||null,sess:d.S.sess||{}});S.cfg=Object.assign(S.cfg,d.S.cfg||{});
+    Object.assign(S,{mods:d.S.mods,last:d.S.last||null,rdMod:d.S.rdMod||null,sess:d.S.sess||{},reviewWords:Array.isArray(d.S.reviewWords)?d.S.reviewWords:[],reviewMigrated:!!d.S.reviewMigrated,gameRecords:d.S.gameRecords||{}});S.cfg=Object.assign(S.cfg,d.S.cfg||{});
     save();applyCfg();render();toast('Данные загружены');
   }catch(_){toast('Файл не похож на копию Lexi')}
 });
@@ -1493,6 +1572,7 @@ document.addEventListener('click',e=>{
     case 'del-word':{const M=mod(V.id),i=M.words.findIndex(w=>w.id===id);if(i<0)break;const w=M.words.splice(i,1)[0];save();sfx('no');render();toast('Слово удалено','Отменить',()=>{M.words.splice(Math.min(i,M.words.length),0,w);save();render();sfx('add')});break}
     case 'del-mod':if(!confirmDel){confirmDel=true;render();setTimeout(()=>{if(confirmDel){confirmDel=false;if(V.n==='mod')render()}},4000)}else{const M=mod(V.id);S.mods=S.mods.filter(x=>x!==M);if(S.last===V.id)S.last=null;save();sfx('no');go('home')}break;
     case 'game-start':gameStart();break;
+    case 'game-launch':gameBegin();break;
     case 'game-exit':gameStop();go('home');break;
     case 'game-answer':gameChoose(id);break;
     case 'game-boss-word':gameBossWord(id);break;
