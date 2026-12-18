@@ -65,7 +65,7 @@ input::placeholder,textarea::placeholder{color:var(--mu)}
 #card{position:absolute;inset:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;will-change:transform}
 .fc{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}.fc.flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;background:var(--gl2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;overflow:hidden;transition:box-shadow .2s}
-.face .in{width:100%;max-height:100%;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:2px}
+.face .in{width:100%;max-height:none;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:2px}
 .back{transform:rotateY(180deg);background:var(--ac);color:var(--acx)}
 .big{font-size:clamp(28px,7.4vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}
 .tr{font-size:clamp(15px,4.2vw,19px);font-weight:600;white-space:pre-line;line-height:1.35;width:100%}
@@ -333,7 +333,7 @@ body.boss-mode{background:#11131a!important;color:#f7e8e8!important}body.boss-mo
 @keyframes lexiLightning{0%,88%,100%{opacity:.08;filter:brightness(1)}90%{opacity:.8;filter:brightness(2)}93%{opacity:.15}96%{opacity:.65}}
 @keyframes lexiSpark{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 @keyframes lexiPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.72}}
-.en-answer{font-size:clamp(28px,7.4vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}.card-ex{white-space:pre-line;max-height:34%;overflow:auto}
+.en-answer{font-size:clamp(28px,7.4vw,44px);line-height:1.1;font-weight:800;letter-spacing:-.03em;word-break:break-word}.card-ex{white-space:pre-line;max-height:none;overflow:visible;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -525,6 +525,21 @@ function rStudy(m){
   <div class="bar2" style="justify-content:space-between"><button class="ghost" data-act="study-back" ${ST.history&&ST.history.length?'':'disabled'}>← Назад</button><button class="ghost" data-act="study-next">Вперёд →</button></div>
   <div class="inline-ai"><b>Спросить ИИ об этой карточке</b><textarea id="studyAsk" placeholder="Например: объясни разницу, придумай пример…"></textarea><button class="btn" data-act="study-ask">Отправить</button><div id="studyReply"></div></div>
   <p class="mu c khint">← / →: не знаю / знаю · ↑ / ↓ или пробел: перевернуть</p><div class="bar2" style="justify-content:center;margin:10px 0"><button class="ghost" data-act="acc">Акцент: ${S.acc==='GB'?'британский':'американский'}</button></div>`;
+  // Fit the card height to the longest front/back content; do not clip examples.
+  const stage=$('.stage'),card=$('#card'),fc=$('.fc');
+  if(stage&&card&&fc){
+    const faces=[...m.querySelectorAll('.face')];
+    faces.forEach(face=>{
+      const content=face.querySelector('.in');
+      if(content){content.style.maxHeight='none';content.style.overflow='visible';}
+      face.querySelectorAll('.card-ex').forEach(ex=>{ex.style.maxHeight='none';ex.style.overflow='visible';});
+    });
+    const needed=Math.max(300,...faces.map(face=>{
+      const content=face.querySelector('.in');
+      return (content?content.scrollHeight:0)+(face.querySelector('.hint')?.offsetHeight||0)+76;
+    }));
+    stage.style.height=needed+'px';
+  }
   bindCard();
 }
 function bindCard(){
@@ -713,6 +728,25 @@ function renderGame(){
   const source=GAME.selectedIds.map(id=>id==='review'?'Повторение':(mod(id)||{}).name).filter(Boolean).join(', ');
   m.innerHTML=`<button class="ghost" data-act="game-exit">← Выйти</button><h1>⚡ Штормовой архив</h1><p class="mu">Верни слова в архив, пока их не унёс шторм. Каждые 7 раундов — испытание хранителя.</p><div class="game-shell ${GAME.boss?'game-boss':''}"><div class="game-hud"><span>Очки: ${GAME.score}</span><span>Уровень: ${GAME.level}</span><span>❤ ${GAME.lives}</span></div><div class="game-story">🧙 Хранитель следит за архивом · ⚡ Разлом усиливается</div><small class="mu">Модули: ${esc(source)}</small>${GAME.boss?(GAME.bossType==='sentence'?`<p>⚡ ИСПЫТАНИЕ ХРАНИТЕЛЯ · Составь предложение со словом <b>${esc(w?.en||'')}</b>.</p><div class="game-countdown" id="bossTimer">${GAME.timeLeft} сек</div><textarea id="bossSentence" placeholder="Write your sentence…"></textarea><button class="btn" data-act="game-boss-sentence">Проверить предложение</button>`:`<p>🛡️ МИНИ-БОСС · Соедини каждое английское слово с переводом. Времени: <b id="bossTimer">${GAME.timeLeft} сек</b></p><div class="game-field"><div id="bossFall" style="position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:space-around;gap:6px;padding:10px">${GAME.bossPairs.map(x=>`<button class="game-fall" style="position:relative;left:auto;top:auto;transform:none;font-size:15px;background:${GAME.bossSolved.includes(x.w.id)?'var(--t4)':'var(--t2)'}" data-act="game-boss-word" data-id="${x.w.id}" ${GAME.bossSolved.includes(x.w.id)?'disabled':''}>${esc(x.w.en)}</button>`).join('')}</div></div><p class="mu">Выбрано слово: ${esc(GAME.bossPairs.find(x=>x.w.id===GAME.bossSelected)?.w.en||'—')}</p><div class="game-answers">${GAME.bossPairs.map(x=>`<button class="game-answer" data-act="game-boss-choice" data-id="${x.w.id}">${esc(String(x.w.tr||'').split('\n')[0].replace(/^\d+\.\s*/,''))}</button>`).join('')}</div>`):`<div class="game-field"><div id="gameFall" class="game-fall">${esc(w?w.en:'')}</div></div><div class="game-answers">${GAME.choices.map(c=>`<button class="game-answer" data-act="game-answer" data-id="${esc(c.id)}">${esc(c.text)}</button>`).join('')}</div>`}</div>`;
 }
+/* ---------- Упражнения ---------- */
+const short=t=>{let s=String(t||'').split('\n')[0].replace(/^\d+\.\s*/,'');s=s.replace(/^[^:]{1,18}:\s*/,'');return s.split(/[,;(]/)[0].trim()||String(t||'').trim()};
+const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();
+const difficulty=z=>{const w=z.w||z;return (w.miss||0)*1.8-(w.hit||0)*.55};
+const adaptiveShuffle=a=>a.slice().sort((x,y)=>(difficulty(y)-difficulty(x))+(Math.random()-.5)*2.2);
+const pick=(a,n)=>shuffle(adaptiveShuffle(a).slice(0,n));
+const uniq=a=>[...new Set(a)];
+const sp=t=>{const p=String(t||'').split(/\s[—–-]\s/);return [p[0].trim(),p.slice(1).join(' — ')]};
+let EX=null,WS=null,exBusy=false;
+async function fillEx(M){
+  const ms=adaptiveShuffle(M.words.filter(w=>!w.ex)).slice(0,12);if(!ms.length)return;
+  const s=await sm();if(!s)return;toast('Готовлю примеры…');
+  try{
+    let r=await s.json(`Для каждого английского слова придумай короткое естественное предложение (4–9 слов) с этим словом. Формат: «английское предложение — перевод на русский». Слова: ${ms.map(w=>w.en).join(', ')}. Верни ТОЛЬКО JSON-массив [{"en":"слово","ex":"…"}]`,{modelTier:'quick',maxTokens:1000});
+    if(!Array.isArray(r))r=r&&(r.items||r.words)||[];
+    r.forEach(x=>{const w=ms.find(m=>m.en.toLowerCase()===String(x.en).toLowerCase());if(w&&x.ex)w.ex=String(x.ex)});save();
+  }catch(e){}
+}
+
 async function startEx(){
   if(exBusy)return;const M=mod(V.id);if(!M||!M.words.length)return;
   exBusy=true;
